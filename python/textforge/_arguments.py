@@ -26,8 +26,9 @@ def _number(value: int | Variable, parameter: str) -> int | Variable:
 
 def _numeric(value: int | str | Variable, parameter: str) -> int | str | Variable:
     """A numeric builder parameter: an integer, a variable or, since TextForge 0.3.0,
-    text holding a ``[[ ]]`` expression or ``{{ }}`` template that the engine
-    resolves when the instruction runs (for example ``"[[__LINES__ - 1]]"``).
+    text holding a ``[[ ]]`` expression, a ``{{ }}`` template or, since 0.5.0, a
+    ``<<function call>>`` that the engine resolves when the instruction runs (for
+    example ``"[[__LINES__ - 1]]"`` or ``'<<findln "^BEGIN">>'``).
     """
     if isinstance(value, str):
         return value

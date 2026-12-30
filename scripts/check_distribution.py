@@ -24,12 +24,14 @@ REQUIRED = {
     "textforge/_buffers.py",
     "textforge/_observers.py",
     "textforge/_processor.py",
+    "textforge/_profiles.py",
     "textforge/_replace_maps.py",
+    "textforge/_validation.py",
 }
 
 CLIENT = """from textforge import (BatchPool, BufferOptions, BufferTask, FilePath, FileTask,
     Observation, Observers, Pipeline, PortableBuffer, Processor, ReplaceMapBuilder,
-    TextForgeError, features)
+    TextForgeError, ValidationReport, features)
 processor = Processor()
 def configure_map(map: ReplaceMapBuilder) -> None:
     map.add_replace("a", "b").add_replace("b", "c").end()
@@ -50,6 +52,8 @@ with BatchPool(2) as pool:
     tasks: list[TextForgeError | None] = processor.process_batch_in_pool(
         pool, [FileTask("input", identifier, "output")])
 enabled: bool = features().buffered
+checked: ValidationReport = processor.validate_pipeline(identifier)
+lines: list[int | None] = [item.line for item in checked.errors]
 """
 
 
@@ -97,8 +101,9 @@ def main() -> None:
                 n.startswith("textforge/_native") and n.endswith((".so", ".pyd")) for n in names
             ):
                 raise SystemExit("Wheel lacks its native extension")
-            if not any("/licenses/" in n and n.endswith("LICENSE") for n in names):
-                raise SystemExit("Wheel lacks its license")
+            for license in ("LICENSE", "LICENSE-MIT", "LICENSE-APACHE"):
+                if not any("/licenses/" in n and n.endswith(f"/{license}") for n in names):
+                    raise SystemExit(f"Wheel lacks {license}")
     package = importlib.resources.files("textforge")
     for required in REQUIRED:
         if not package.joinpath(required.removeprefix("textforge/")).is_file():

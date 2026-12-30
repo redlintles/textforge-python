@@ -17,6 +17,7 @@ from ._native import Instruction, TextForgeError
 from ._observers import Observers
 from ._paths import Path, _path
 from ._profiles import ExecutionProfile
+from ._validation import ValidationReport, _report
 
 
 class BatchPool:
@@ -128,6 +129,54 @@ class Processor:
     def pipeline_name(self, id: str) -> str:
         """Return the name a registered pipeline reads as ``__PIPELINE_NAME__``."""
         return self._inner.pipeline_name(id)
+
+    @staticmethod
+    def validate_text(source: str, base_dir: Path | None = None) -> ValidationReport:
+        """Check a text pipeline without running it, reporting every problem.
+
+        Joined pipelines (``ppjn``) are looked for relative to ``base_dir``, or to
+        the working directory.
+
+        >>> report = Processor.validate_text("tua;\\nate '{{missing}}';\\n")
+        >>> report.valid, report.diagnostics[0].line, report.diagnostics[0].error.kind
+        (False, 2, 'VariableNotFound')
+        """
+        return _report(_native.validate_text(source, None if base_dir is None else _path(base_dir)))
+
+    @staticmethod
+    def validate_file(path: Path) -> ValidationReport:
+        """Check a pipeline file, text or bytecode, told apart by its first bytes.
+
+        Only a file that cannot be read raises TextForgeError; problems of the
+        pipeline are in the report.
+        """
+        return _report(_native.validate_file(_path(path)))
+
+    @staticmethod
+    def validate_bytecode(data: bytes) -> ValidationReport:
+        """Check a bytecode pipeline (the content of a ``.textforgebc`` file)."""
+        return _report(_native.validate_bytecode(data))
+
+    def validate_pipeline(self, id: str) -> ValidationReport:
+        """Check a registered pipeline without running it.
+
+        Missing identifiers raise TextForgeError.
+        """
+        return _report(self._inner.validate_pipeline(id))
+
+    @staticmethod
+    def function_names() -> list[str]:
+        """Return the functions ``<<name args>>`` can call, in documentation order."""
+        return _native.function_names()
+
+    @staticmethod
+    def function_signature(name: str) -> str | None:
+        """Return how a function is called, or None when it does not exist.
+
+        >>> Processor.function_signature("getpt")
+        'getpt <pattern> [occurrence]'
+        """
+        return _native.function_signature(name)
 
     def remove_transform(self, id: str) -> None:
         """Remove an identifier; missing identifiers raise TextForgeError."""

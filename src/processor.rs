@@ -3,6 +3,7 @@ use crate::{
     buffers::{BufferOptions, PortableBuffer},
     observers::Observers,
     paths::{BatchPool, FilePath},
+    validation::{ReportValues, report_values},
 };
 use pyo3::exceptions::PyValueError;
 use textforge::api::{ExecutionProfile, Limits, portable::PortableProcessor};
@@ -70,6 +71,11 @@ impl Processor {
     }
     fn pipeline_name(&self, py: Python<'_>, id: &str) -> PyResult<String> {
         self.inner.pipeline_name(id).map_err(|e| error(py, e))
+    }
+    fn validate_pipeline(&self, py: Python<'_>, id: &str) -> PyResult<ReportValues> {
+        py.detach(|| self.inner.validate_pipeline(id))
+            .map(|report| report_values(py, report))
+            .map_err(|e| error(py, e))
     }
     fn remove_transform(&mut self, py: Python<'_>, id: &str) -> PyResult<()> {
         self.inner.remove_transform(id).map_err(|e| error(py, e))

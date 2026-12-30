@@ -11,6 +11,7 @@ mod buffers;
 mod observers;
 mod paths;
 mod processor;
+mod validation;
 
 use pyo3::IntoPyObjectExt;
 use pyo3::{
@@ -354,6 +355,11 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<observers::Observers>()?;
     module.add_function(wrap_pyfunction!(paths::features, module)?)?;
     module.add_function(wrap_pyfunction!(processor::profile_preset, module)?)?;
+    module.add_function(wrap_pyfunction!(validation::validate_text, module)?)?;
+    module.add_function(wrap_pyfunction!(validation::validate_file, module)?)?;
+    module.add_function(wrap_pyfunction!(validation::validate_bytecode, module)?)?;
+    module.add_function(wrap_pyfunction!(validation::function_names, module)?)?;
+    module.add_function(wrap_pyfunction!(validation::function_signature, module)?)?;
     let exception_type = module.py().get_type::<TextForgeError>();
     exception_type.setattr("__module__", "textforge")?;
     module.add("TextForgeError", exception_type)?;

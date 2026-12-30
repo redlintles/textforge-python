@@ -34,6 +34,7 @@ from ._paths import Path
 from ._processor import BatchPool, BufferTask, FileTask, Processor
 from ._profiles import ExecutionProfile
 from ._replace_maps import ReplaceMapBody, ReplaceMapBuilder, _configure_map, _ReplaceMapDefinition
+from ._validation import Diagnostic, Severity, ValidationReport
 
 Argument: TypeAlias = str | int | Variable | Instruction
 
@@ -42,6 +43,7 @@ __all__ = [
     "BatchPool",
     "BufferOptions",
     "BufferTask",
+    "Diagnostic",
     "ErrorParameter",
     "ExecutionProfile",
     "Features",
@@ -60,8 +62,10 @@ __all__ = [
     "Processor",
     "ReplaceMapBuilder",
     "ReplaceMapBody",
+    "Severity",
     "TextForgeError",
     "TraceFrame",
+    "ValidationReport",
     "Variable",
     "__version__",
     "get_var",
@@ -489,6 +493,15 @@ class Pipeline:
         Matches Rust ``TextForgeBuilderMethods::to_lowercase_all``.
         """
         return self._operation("tla")
+
+    def to_ascii(self) -> Pipeline:
+        """Removes the accents and other modifiers of Latin letters (`á` → `a`, `ø` → `o`) and
+        expands Latin ligatures (`æ` → `ae`, `ß` → `ss`); other characters are left as they
+        are (see `docs/ascii-letters.md`).
+
+        Matches Rust ``TextForgeBuilderMethods::to_ascii``.
+        """
+        return self._operation("tasc")
 
     def to_uppercase_single(self, index: int | str | Variable) -> Pipeline:
         """Converts only the character at `index` to uppercase. If the index is out of range,

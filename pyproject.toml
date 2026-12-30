@@ -9,7 +9,12 @@ description = "Typed Python bindings for TextForge text-transformation pipelines
 readme = "README.md"
 requires-python = ">=3.10"
 license = "GPL-3.0-only"
-license-files = ["LICENSE"]
+# The binding license, then those of the embedded TextForge core.
+license-files = [
+  "LICENSE",
+  "vendor/textforge/LICENSE-MIT",
+  "vendor/textforge/LICENSE-APACHE",
+]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Rust",
