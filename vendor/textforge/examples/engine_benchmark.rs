@@ -85,7 +85,7 @@ fn case(name: &str) -> Option<(String, String, usize, bool)> {
                 &[
                     "var a = 1;",
                     "mutv a = 2;",
-                    "val c = 3;",
+                    "var c = 3;",
                     "eval 'a + c' in d;",
                 ],
                 200,

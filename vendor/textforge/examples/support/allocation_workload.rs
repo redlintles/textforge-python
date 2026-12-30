@@ -24,7 +24,7 @@ pub fn execute(
     case: &serde_json::Value,
     input: &str,
     owned: bool,
-) -> Result<String, textforge::utils::errors::TextForgeError> {
+) -> Result<String, textforge::errors::TextForgeError> {
     let mut context = GlobalExecutionContext::new();
     let mut result = if owned {
         Cow::Owned(input.to_owned())

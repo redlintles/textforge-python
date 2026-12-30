@@ -7,7 +7,7 @@ pub mod benchmark {
         utils::test_helpers::build_all_tokens_pipeline_safe,
     };
 
-    use textforge::utils::errors::TextForgeError;
+    use textforge::errors::TextForgeError;
 
     #[test]
     fn debug_overhead_too_high() -> Result<(), TextForgeError> {

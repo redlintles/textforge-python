@@ -62,6 +62,29 @@ for every line or chunk. Errors in a piece start with `input line N ›` or
 trace each run is introduced by `=== input line N ===` or
 `=== input chunk N ===`.
 
+### Streaming in `line` and `chunk` modes
+
+`line` and `chunk-N` read the input as it comes and write each result as soon
+as its piece has run, like `sed`: memory holds one piece and the block read
+after it, not the whole input (about 19 MiB in total whatever the size of the
+input, against twice the input up to 0.4.0; see
+[the benchmark](benchmarks/streaming/README.md)). The output is flushed before
+`txf` waits for more input, so `tail -f app.log | txf -f p.tft -r line` prints
+each line as soon as it is complete, while a file is still written in large
+blocks. `all` mode reads the whole input first, as the pipeline sees it whole.
+
+When a piece fails, the run stops with the error of that piece:
+
+- an output file (`-o`) is left as it was, since it is replaced only when
+  every piece has run;
+- on standard output, the results of the pieces before the failure have
+  already been printed (up to 0.4.0 nothing was printed).
+
+The pieces and the results are the same as with the whole input in memory
+(`cli::process_input`); the library function that streams is
+`cli::process_stream`, and `cli::write_output_with` writes a file
+in parts, atomically.
+
 ## Watchers
 
 ```sh
@@ -74,7 +97,9 @@ where their JSON report goes (one row per instruction). Metrics:
 `current_len_bytes`, `current_len_chars`, `byte_delta`, `char_delta`,
 `word_count`, `word_count_delta`, `line_count`, `is_empty`, `is_unchanged`,
 `whitespace_count`, `digit_count`, `alpha_count`, `uppercase_count`,
-`lowercase_count`, `unique_char_count`. Watchers need `--read-mode all` (one run,
+`lowercase_count`, `unique_char_count`. `line_count` counts lines as
+`docs/lines.md` says (as `__LINES__`), and the counting metrics share one pass
+over the text. Watchers need `--read-mode all` (one run,
 one report) and cannot be combined with `--debug`. They add work to every
 step: use them for feedback, not for production runs.
 
@@ -84,7 +109,7 @@ step: use them for feedback, not for production runs.
 |---|---|
 | `txf compile PIPELINE [-o FILE]` | Writes a text pipeline as bytecode; joined pipelines (`ppjn`) are embedded, so the bytecode runs without their files. Default output: the pipeline's name with `.textforgebc`, next to it. |
 | `txf decompile PIPELINE [-o FILE]` | Writes a bytecode pipeline back as text (default: `.textforge` next to it). An embedded `ppjn` becomes `ppjn "path";` again. |
-| `txf check PIPELINE...` | Loads each pipeline without running it (parsing, validation, joined pipelines) and prints `NAME: ok, N instructions`; errors go to stderr and the exit status is 3 when any pipeline fails. |
+| `txf check [--strict] PIPELINE...` | Validates each pipeline without running it (`api::validation`, see [pipeline validation](pipeline-validation.md)): every line that does not load, literal parameters the instruction rejects, expressions that cannot work, unknown functions, variables, blocks and maps never defined, and warnings for likely mistakes. Each problem goes to stderr with its line (`NAME: line 3: error[…] …`); stdout has `NAME: ok, N instructions[, W warnings]` or `NAME: E errors, W warnings`. The exit status is 3 when any pipeline has an error, or a warning with `--strict`. Up to 0.4.0 it only loaded the pipelines and showed the first error. |
 | `txf config show` | Prints the effective profile and where each value came from. |
 
 ## Profiles, limits and `.txfrc`
@@ -119,7 +144,7 @@ and lists them at the end of the trace.
 
 ## From Rust
 
-`utils::cli` (with the `cli` feature) exposes what `txf` uses:
+`textforge::cli` (with the `cli` feature) exposes what `txf` uses:
 `process_input` (read modes, input file, trace destination),
 `load_pipeline` and `detect_pipeline_format`, `process_with_watchers`,
 `write_output`, `split_final_newline` and `resolve_profile`.

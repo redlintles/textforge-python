@@ -74,7 +74,7 @@ fn outcomes(profile: ExecutionProfile) -> Vec<String> {
     let ids = pipelines(&mut processor);
     let directory = tempfile::tempdir().unwrap();
     let mut results = Vec::new();
-    let show = |result: Result<String, textforge::utils::errors::TextForgeError>| match result {
+    let show = |result: Result<String, textforge::errors::TextForgeError>| match result {
         Ok(text) => text,
         Err(error) => format!("error {:?}", error.error_code),
     };

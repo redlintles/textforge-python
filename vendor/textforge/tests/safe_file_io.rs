@@ -5,7 +5,7 @@ use textforge::{
         TextForgeBuilderMethods,
         processor::{TextForgeProcessor, TextForgeProcessorMethods},
     },
-    utils::errors::TextForgeErrorCode,
+    errors::TextForgeErrorCode,
 };
 
 fn directory() -> PathBuf {

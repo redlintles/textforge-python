@@ -24,6 +24,12 @@ as `onln '[[__COUNTER__ + 1]]' apply tbs;`. This applies only when the closing
 escapes inside the expression follow the rules above. Variable templates
 (`{{name}}`) take no spaces and are not grouped.
 
+A function call written outside quotes, `<<name args>>`, is one word copied
+exactly as written, spaces, quotes and escapes included: `ate <<count "a b">>;`
+has two words, and the call applies the rules above to its own arguments (see
+[functions](functions.md)). `<<` without a name right after it, or without a
+matching `>>` on the line, is ordinary text.
+
 ```textforge
 atb "banana\norange";      // adds "banana", a newline and "orange"
 raw " " "\t";              // spaces become tabs
@@ -57,10 +63,11 @@ with "an instruction must end with `;`".
 A pipeline file may start with a UTF-8 byte order mark (some editors on
 Windows add one); it is ignored.
 
-## `{{ }}` and `[[ ]]` in parameters
+## `{{ }}`, `[[ ]]` and `<< >>` in parameters
 
-`{{name}}` reads a variable and `[[expression]]` evaluates an expression, in
-any kind of quotes. Text that only looks like one stays as written:
+`{{name}}` reads a variable, `[[expression]]` evaluates an expression and
+`<<name args>>` calls a function ([functions](functions.md)), in any kind of
+quotes. Text that only looks like one stays as written:
 
 | Written | Result |
 |---|---|
@@ -69,7 +76,9 @@ any kind of quotes. Text that only looks like one stays as written:
 | `{"a":{"b":1}}`, `m[i[0]]`, a lone `{{` or `]]` | unchanged |
 | `[[1 + 1]]` | `2` |
 | `[[:alpha:]]`, `[[:alpha:][:digit:]]`, `[[]]` | unchanged: no expression is empty or starts with `:` |
-| `\{{name}}`, `\[[1 + 1]]` | `{{name}}`, `[[1 + 1]]`: the backslash escapes the opening |
+| `<<words>>`, `<<count "a">>` | the value of the function; an unknown name fails when the pipeline is loaded |
+| `<< x >>`, `<<1>>`, `<<a-b>>`, `a << b`, a lone `>>` | unchanged: not a call |
+| `\{{name}}`, `\[[1 + 1]]`, `\<<words>>` | `{{name}}`, `[[1 + 1]]`, `<<words>>`: the backslash escapes the opening |
 
 Inside an expression, a text in double quotes accepts `\n`, `\t`, `\r` and
 `\0` (the control characters), `\"` and `\\`, even when the parameter itself

@@ -206,12 +206,8 @@ fn the_pipeline_format_is_detected_from_the_file() {
     let files = Files::new();
     files.write("p.textforge", "tua;\n");
     let mut processor = textforge::api::processor::TextForgeProcessor::new();
-    let id = textforge::utils::cli::load_pipeline(
-        &mut processor,
-        &files.path().join("p.textforge"),
-        None,
-    )
-    .unwrap();
+    let id = textforge::cli::load_pipeline(&mut processor, &files.path().join("p.textforge"), None)
+        .unwrap();
     textforge::api::processor::TextForgeProcessorMethods::write_to_bytecode_file(
         &mut processor,
         &id,
@@ -297,12 +293,57 @@ fn pipelines_can_be_compiled_decompiled_and_checked() {
         report.contains("p.textforgebc: ok, 2 instructions"),
         "{report}"
     );
-    let errors = String::from_utf8_lossy(&output.stderr);
-    assert!(errors.contains("bad.textforge: "), "{errors}");
     assert!(
-        errors.contains("1 of 3 pipelines could not be loaded"),
+        report.contains("bad.textforge: 1 error, 0 warnings"),
+        "{report}"
+    );
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        errors.contains("bad.textforge: line 1: error[2] TokenNotFound"),
         "{errors}"
     );
+    assert!(
+        errors.contains("1 of 3 pipelines did not pass validation"),
+        "{errors}"
+    );
+}
+
+/// Before 0.5.0, `txf check` only loaded the pipeline: problems that appear
+/// when an instruction runs passed as `ok`, and only the first error showed.
+#[test]
+fn check_validates_without_running_and_reports_everything() {
+    let files = Files::new();
+    files.write(
+        "p.textforge",
+        "raw '(' 'x';\nate '{{missing}}';\nwtf 'never.txt';\nend;\ntua;\n",
+    );
+    let output = files.txf(&["check", "p.textforge"], "");
+    assert_eq!(output.status.code(), Some(3));
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        errors.contains("p.textforge: line 1: error[17]"),
+        "{errors}"
+    );
+    assert!(errors.contains("p.textforge: line 2: error[9]"), "{errors}");
+    assert!(
+        errors.contains("p.textforge: line 5: warning[20]"),
+        "{errors}"
+    );
+    assert!(
+        !files.path().join("never.txt").exists(),
+        "check ran the pipeline"
+    );
+
+    // Warnings alone pass, unless --strict.
+    files.write("w.textforge", "tua;\nend;\ntla;\n");
+    let output = files.txf(&["check", "w.textforge"], "");
+    assert_eq!(output.status.code(), Some(0));
+    assert!(
+        String::from_utf8_lossy(&output.stdout)
+            .contains("w.textforge: ok, 3 instructions, 1 warning")
+    );
+    let output = files.txf(&["check", "--strict", "w.textforge"], "");
+    assert_eq!(output.status.code(), Some(3));
 }
 
 /// Before: watchers could only be used from code.
@@ -450,4 +491,87 @@ fn only_runs_and_config_show_read_the_profile() {
             .code(),
         Some(2)
     );
+}
+
+/// Before 0.5.0, line and chunk modes read the whole input before running
+/// anything and printed the whole result at the end: `tail -f log | txf -r
+/// line …` printed nothing until the input ended.
+#[test]
+fn line_mode_streams_each_result_as_its_line_arrives() {
+    use std::io::{BufRead, BufReader};
+    use std::sync::mpsc;
+    use std::time::Duration;
+    let files = Files::new();
+    files.write("up.textforge", "tua;\n");
+    // A chunk of 3 characters is "ab\n" here.
+    for mode in ["line", "chunk-3"] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_txf"))
+            .args(["--no-rc", "-f", "up.textforge", "-r", mode])
+            .current_dir(files.path())
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        let mut stdin = child.stdin.take().unwrap();
+        let stdout = child.stdout.take().unwrap();
+        let (sender, receiver) = mpsc::channel();
+        let reader = std::thread::spawn(move || {
+            let mut lines = BufReader::new(stdout);
+            let mut line = String::new();
+            while lines.read_line(&mut line).unwrap_or(0) > 0 {
+                let _ = sender.send(std::mem::take(&mut line));
+            }
+        });
+        // The input stays open: the result must come out anyway.
+        stdin.write_all(b"ab\n").unwrap();
+        stdin.flush().unwrap();
+        let first = receiver.recv_timeout(Duration::from_secs(10));
+        assert_eq!(first.as_deref(), Ok("AB\n"), "{mode}");
+        stdin.write_all(b"cd\n").unwrap();
+        drop(stdin);
+        assert_eq!(
+            receiver.recv_timeout(Duration::from_secs(10)).as_deref(),
+            Ok("CD\n")
+        );
+        assert!(child.wait().unwrap().success());
+        reader.join().unwrap();
+    }
+}
+
+/// A line that fails stops the run: on standard output the lines before it
+/// are already printed; an output file is left as it was (it is replaced
+/// atomically only when everything succeeded).
+#[test]
+fn a_failing_line_keeps_the_output_file_and_names_the_line() {
+    let files = Files::new();
+    files.write("p.textforge", "dlc 1 1;\n");
+    files.write("out.txt", "previous");
+    let output = files.txf(
+        &["-f", "p.textforge", "-r", "line", "-o", "out.txt"],
+        "abc\nde\nf\ng\n",
+    );
+    assert_eq!(output.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("input line 3"));
+    assert_eq!(files.read("out.txt"), "previous");
+    let output = files.txf(&["-f", "p.textforge", "-r", "line"], "abc\nde\nf\ng\n");
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "ac\nd\n");
+    // And when it succeeds, the file has every result.
+    let output = files.txf(
+        &["-f", "p.textforge", "-r", "line", "-o", "out.txt"],
+        "abc\nde\n",
+    );
+    assert!(output.status.success());
+    assert_eq!(files.read("out.txt"), "ac\nd\n");
+}
+
+#[test]
+fn streamed_modes_report_invalid_utf8_as_an_input_error() {
+    let files = Files::new();
+    files.write("p.textforge", "tua;\n");
+    files.write("bad.txt", b"ok\n\xff\n".as_slice());
+    let output = files.txf(&["-f", "p.textforge", "-r", "line", "-i", "bad.txt"], "");
+    assert_eq!(output.status.code(), Some(4));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("invalid UTF-8 at byte 3"));
 }

@@ -5,9 +5,9 @@
 
 use textforge::{
     api::processor::{TextForgeProcessor, TextForgeProcessorMethods},
+    errors::TextForgeErrorCode,
     text::reader::{read_from_file, read_from_text},
     text::writer::write_to_file,
-    utils::errors::TextForgeErrorCode,
 };
 
 fn run(lines: &[&str], input: &str) -> Result<String, TextForgeErrorCode> {

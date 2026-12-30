@@ -1,8 +1,7 @@
 # TextForge 0.4.0 core release
 
-The core package version is **0.4.0**. It is **prepared, not yet
-published**: publishing to crates.io is the maintainer's decision
-(`AGENTS.md`, section 15). The latest published version is 0.3.2.
+The core package version is **0.4.0**, published to crates.io on
+2026-11-18.
 
 0.4.0 is about robustness and diagnostics. Read the **Breaking changes** and
 **Behavior changes** of the [changelog](../changelog.md) before upgrading.
@@ -48,6 +47,3 @@ cargo publish --dry-run
 git tag v0.4.0 && git push origin main v0.4.0
 cargo publish
 ```
-
-Then change the `Unreleased` heading of the changelog to `0.4.0 (date)` and
-the published version in `AGENTS.md`.

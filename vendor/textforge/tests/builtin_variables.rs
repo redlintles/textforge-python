@@ -7,8 +7,8 @@ use textforge::{
         TextBuffer, TextBufferOptions, TextForgeBuilderMethods,
         processor::{TextForgeProcessor, TextForgeProcessorMethods},
     },
+    errors::TextForgeErrorCode,
     text::reader::read_from_text,
-    utils::errors::TextForgeErrorCode,
 };
 
 fn register(processor: &mut TextForgeProcessor, lines: &[&str]) -> String {
@@ -23,7 +23,7 @@ fn run(lines: &[&str], input: &str) -> Result<String, TextForgeErrorCode> {
 
 #[test]
 fn pipeline_name_defaults_to_the_identifier_and_can_be_set()
--> Result<(), textforge::utils::errors::TextForgeError> {
+-> Result<(), textforge::errors::TextForgeError> {
     let mut processor = TextForgeProcessor::new();
     let id = register(&mut processor, &["ate '{{__PIPELINE_NAME__}}';"]);
     assert_eq!(processor.process_all(&id, "")?, id);

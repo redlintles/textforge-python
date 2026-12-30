@@ -10,8 +10,8 @@ use textforge::{
         portable::{Argument, InstructionSpec, PortableProcessor},
         processor::{TextForgeProcessor, TextForgeProcessorMethods},
     },
+    errors::{TextForgeError, TextForgeErrorCode},
     text::reader::read_from_text,
-    utils::errors::{TextForgeError, TextForgeErrorCode},
 };
 
 fn write(directory: &Path, name: &str, lines: &[&str]) -> PathBuf {

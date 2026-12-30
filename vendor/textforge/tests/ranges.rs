@@ -5,8 +5,8 @@
 use std::borrow::Cow;
 
 use textforge::{
-    context::execution_context::GlobalExecutionContext, text::reader::read_from_text,
-    utils::errors::TextForgeErrorCode,
+    context::execution_context::GlobalExecutionContext, errors::TextForgeErrorCode,
+    text::reader::read_from_text,
 };
 
 fn run(line: &str, input: &str) -> Result<String, TextForgeErrorCode> {

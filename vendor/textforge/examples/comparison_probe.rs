@@ -2,7 +2,7 @@
 use std::{fs, path::Path};
 use textforge::{
     api::processor::{TextForgeProcessor, TextForgeProcessorMethods},
-    utils::errors::{TextForgeError, TextForgeErrorCode},
+    errors::{TextForgeError, TextForgeErrorCode},
 };
 
 fn failure(e: impl std::fmt::Display) -> TextForgeError {

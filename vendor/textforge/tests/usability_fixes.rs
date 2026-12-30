@@ -4,8 +4,8 @@
 
 use textforge::{
     api::processor::{TextForgeProcessor, TextForgeProcessorMethods},
+    errors::{TextForgeError, TextForgeErrorCode},
     text::reader::read_from_text,
-    utils::errors::{TextForgeError, TextForgeErrorCode},
 };
 
 fn run(lines: &[&str], input: &str) -> Result<String, TextForgeErrorCode> {
@@ -401,18 +401,16 @@ fn a_val_cannot_be_defined_again() {
 
 // --- Expression results ----------------------------------------------------
 
-/// Before: `[[7 / 2.0]]` gave `3.5` and `[[1 < 2]]` gave `true`, although
-/// TextForge values are integers and text.
+/// Before: `[[7 / 2.0]]` gave `3.5`, although TextForge has no decimal
+/// numbers. Booleans were errors as well from 0.3.2 to 0.4.0; since 0.5.0
+/// they are values (`true`, `false`).
 #[test]
-fn expressions_give_integers_or_text() {
+fn expressions_give_integers_text_or_booleans() {
     for line in [
         "ate '[[7 / 2.0]]';",
         "ate '[[1.5 * 2]]';",
-        "ate '[[1 < 2]]';",
-        "ate '[[true]]';",
         "ate '[[(1, 2)]]';",
         "eval '2.5' in v;",
-        "eval '1 == 1' in v;",
     ] {
         assert!(
             matches!(
@@ -427,6 +425,8 @@ fn expressions_give_integers_or_text() {
         panic!("expected an expression error");
     };
     assert!(message.contains("decimal number 3.0"), "{message}");
+    assert_eq!(run(&["ate '[[1 < 2]]';"], "x"), Ok("xtrue".to_owned()));
+    assert_eq!(run(&["ate '[[true]]';"], ""), Ok("true".to_owned()));
     // Comparisons and decimals may still be used inside an expression.
     assert_eq!(ok(&[r#"ate '[[if(2 > 1, "yes", "no")]]';"#], ""), "yes");
     assert_eq!(ok(&["ate '[[7 / 2]]';"], ""), "3");

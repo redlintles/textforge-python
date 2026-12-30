@@ -11,8 +11,8 @@ use textforge::{
         processor::{TextForgeProcessor, TextForgeProcessorMethods},
     },
     context::execution_context::GlobalExecutionContext,
+    errors::TextForgeErrorCode,
     text::reader::read_from_text,
-    utils::errors::TextForgeErrorCode,
 };
 
 fn register(processor: &mut TextForgeProcessor, lines: &[&str]) -> String {

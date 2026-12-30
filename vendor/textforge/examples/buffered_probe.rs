@@ -6,8 +6,8 @@ fn main() {
 }
 
 #[cfg(feature = "buffered")]
-fn main() -> Result<(), textforge::utils::errors::TextForgeError> {
-    use textforge::utils::errors::{TextForgeError, TextForgeErrorCode};
+fn main() -> Result<(), textforge::errors::TextForgeError> {
+    use textforge::errors::{TextForgeError, TextForgeErrorCode};
     fn probe_error(error: impl std::fmt::Display) -> TextForgeError {
         TextForgeError::new(
             TextForgeErrorCode::ValidationError(error.to_string().into()),

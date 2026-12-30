@@ -2,12 +2,12 @@
 #[cfg(test)]
 mod tests {
     use textforge::context::execution_context::GlobalExecutionContext;
+    use textforge::errors::TextForgeErrorCode;
     use textforge::globals::table::{
         QuerySource, QueryTarget, SyntaxDef, TOKEN_TABLE, TargetValue,
     };
     use textforge::parser::params::TextForgeParamTypes;
     use textforge::parser::resolve_var::ValType;
-    use textforge::utils::errors::TextForgeErrorCode;
 
     use std::sync::Arc;
 

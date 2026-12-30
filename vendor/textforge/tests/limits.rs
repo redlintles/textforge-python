@@ -9,8 +9,8 @@ use textforge::{
         ExecutionProfile, Limits, TextBuffer, TextBufferOptions,
         processor::{TextForgeProcessor, TextForgeProcessorMethods},
     },
+    errors::TextForgeErrorCode,
     text::reader::read_from_text,
-    utils::errors::TextForgeErrorCode,
 };
 
 fn register(processor: &mut TextForgeProcessor, lines: &[&str]) -> String {
@@ -27,7 +27,7 @@ fn limited(generated: u64, iterations: u64) -> ExecutionProfile {
     }
 }
 
-fn is_limit(error: &textforge::utils::errors::TextForgeError) -> bool {
+fn is_limit(error: &textforge::errors::TextForgeError) -> bool {
     matches!(error.error_code, TextForgeErrorCode::LimitExceededError(_))
         && error.error_code.message().contains(".txfrc")
 }

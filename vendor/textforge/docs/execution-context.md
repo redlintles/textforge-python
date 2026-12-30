@@ -64,13 +64,14 @@ use `var` there. Up to 0.3.1 a second `val` or `var` replaced a `val`.
 ### Expressions
 
 `[[ ]]` and `eval` use [evalexpr](https://docs.rs/evalexpr). TextForge values
-are integers and text: floats and booleans are not supported. A variable whose
-text is an integer is a number in an expression; any other value, including
-`2.5` and `true`, is text, so `var a = 2.5;` followed by `[[a + 1]]` is an
-error. The result of a whole expression must be an integer or text:
-`[[7 / 2.0]]` and `[[1 < 2]]` are errors. Comparisons and decimal numbers may
-still appear inside it, as in `[[if(a > 1, "yes", "no")]]`. Up to 0.3.1 a
-decimal or boolean result was written as text (`3.5`, `true`). `len(text)` counts characters, like
+are integers, text and booleans ([values and types](types.md)); floats are not
+supported. A variable whose text is an integer is a number in an expression; a
+variable that holds a boolean is a boolean; any other value, including `2.5`
+and the text `true`, is text, so `var a = 2.5;` followed by `[[a + 1]]` is an
+`IncompatibleTypeError`. The result of a whole expression must be an integer,
+text or a boolean: `[[7 / 2.0]]` is an error. Decimal numbers may still appear
+inside it. Up to 0.3.1 a decimal result was written as text (`3.5`); from 0.3.2
+to 0.4.0 a boolean result was an error. `len(text)` counts characters, like
 `__LEN_CHARS__` and every index (up to 0.3.1 it counted bytes).
 
 ### Reserved names
@@ -97,7 +98,7 @@ let mut processor = TextForgeProcessor::new();
 let id = processor.create_pipeline().add_to_end(" by {{__PIPELINE_NAME__}}")?.build()?;
 processor.set_pipeline_name(&id, "cleanup")?;
 assert_eq!(processor.process_all(&id, "done")?, "done by cleanup");
-# Ok::<(), textforge::utils::errors::TextForgeError>(())
+# Ok::<(), textforge::errors::TextForgeError>(())
 ```
 
 ## Static context
@@ -106,9 +107,10 @@ The facts come from `StaticContext` (`src/context/static_context.rs`). It is
 built by the processor, never by users, and does not change during a run.
 Every run without an input file shares the pipeline's static context through
 an `Arc`; `process_file` and `process_batch` give each run one carrying its
-input path. It also holds `GlobalFunctions`, the registry of functions
-available to `[[ ]]` expressions. It is empty in this version and has no public
-registration API yet.
+input path. It also holds `GlobalFunctions`, the registry of the functions
+pipelines call with `<<name args>>` (and of `len(text)` inside `[[ ]]`). The
+registry is fixed: there is no public registration API. See
+[functions](functions.md).
 
 All variable reads go through one lookup (`context::builtins::VarReader`):
 built-ins first, then stored variables.

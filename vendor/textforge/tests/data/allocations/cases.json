@@ -338,6 +338,12 @@
     ]
   },
   {
+    "name": "tasc",
+    "lines": [
+      "tasc;"
+    ]
+  },
+  {
     "name": "tla",
     "lines": [
       "tla;"

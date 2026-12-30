@@ -43,8 +43,13 @@ registration and measures the RAM cost rather than assuming it is free.
 
 ## 4. Share standard statistics without changing callbacks
 
-WatcherList recognizes the exact function-item types of current_len_chars,
-word_count, line_count, char_delta and word_count_delta during registration.
+WatcherList recognizes the counting built-ins during registration: the exact
+function-item types of current_len_chars, word_count, line_count, char_delta,
+word_count_delta, whitespace_count, digit_count, alpha_count, uppercase_count
+and lowercase_count, and (since 0.5.0) the same built-ins registered by name,
+which is how `txf --watch` and the portable `Observers::set_builtin` register
+them. Up to 0.4.0 those two wrapped the built-ins in closures, so they never
+shared the pass, and the five character-class counts were never shared.
 TypeId compares Rust type identities; function addresses are not compared.
 Direct imports/aliases of these items qualify. Function pointers, custom
 closures and wrappers remain opaque and execute normally, including side effects.
@@ -57,10 +62,14 @@ and share a pass over before when necessary. No complete document or Arc is
 retained by the statistics object after the call. Callback/report ordering and
 string-valued results are unchanged.
 
-Tests compare all combinations against chars().count(), split_whitespace() and
-lines(), including empty input, CRLF, lone CR, trailing LF, vertical tabs,
-non-ASCII whitespace, combining characters and ZWJ emoji. Other default watchers
-continue using their existing implementations.
+Tests compare all combinations against chars().count(), split_whitespace(),
+the line scanner of `docs/lines.md` and the character-class predicates,
+including empty input, CRLF, lone CR, trailing LF, vertical tabs, non-ASCII
+whitespace, characters with case that are not letters, combining characters
+and ZWJ emoji. Lines follow `docs/lines.md` since 0.5.0 (before, `str::lines`:
+a lone CR or a Unicode separator did not end a line). Other default watchers
+continue using their existing implementations. See
+[the 0.5.0 benchmark](benchmarks/watchers/README.md).
 
 ## 5. Avoid unnecessary materialize/spill cycles
 

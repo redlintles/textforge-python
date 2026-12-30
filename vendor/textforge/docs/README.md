@@ -12,12 +12,16 @@ How the language and the library behave.
 | Guide | Covers |
 |---|---|
 | [Text syntax](text-syntax.md) | Words, quotes and escapes (`"\n"`, `"\t"`) in `.textforge` lines |
+| [Pipeline validation](pipeline-validation.md) | Checking text and bytecode pipelines without running them: `api::validation`, `txf check` |
+| [Functions](functions.md) | `<<name args>>` calls: syntax, the functions, types and errors |
+| [Values and types](types.md) | Integers, text and booleans: where each comes from, how a value is used in each position, type errors |
 | [Logical lines](lines.md) | Line terminators, line numbers and the line instructions |
 | [Indices, ranges and replacement text](indices-and-ranges.md) | Bases, what happens out of range, argument order, regex patterns and `$` in replacements |
 | [Section instructions](on-instructions.md) | `onln`, `onck`, `onlni`: applying one instruction to part of the text |
 | [File instructions](file-instructions.md) | `wtf`, `apf`, `ppf`, `inf` and pipeline joins (`ppjn`) |
 | [Replacement maps](replace-maps.md) | `rmapd`/`rmape`: several non-cascading replacements in one pass |
 | [Unicode normalization](unicode-normalization.md) | `unorm` and the four normalization forms |
+| [ASCII letters](ascii-letters.md) | `tasc`: Latin letters without modifiers, ligatures expanded |
 | [Execution context and built-in variables](execution-context.md) | Variables, `__LINES__`, `__PIPELINE_NAME__` and the other built-ins |
 | [Execution profiles and `.txfrc`](execution-profiles.md) | Memory use, spooling and safety limits; the `.txfrc` file |
 | [The `txf` command line](cli.md) | Options, read modes, watchers, `compile`/`decompile`/`check`, exit status |
@@ -31,7 +35,7 @@ How the language and the library behave.
 ## Releases
 
 - [Changelog](../changelog.md), with upgrade notes for each release.
-- [0.4.0 release notes](release-0.4.0.md) (prepared) · [0.3.2 release notes](release-0.3.2.md) · [0.3.1 release notes](release-0.3.1.md) · [0.3.0 release notes](release-0.3.0.md) · [0.2.0 release notes](release-0.2.0.md)
+- [0.5.0 release notes](release-0.5.0.md) (prepared) · [0.4.0 release notes](release-0.4.0.md) · [0.3.2 release notes](release-0.3.2.md) · [0.3.1 release notes](release-0.3.1.md) · [0.3.0 release notes](release-0.3.0.md) · [0.2.0 release notes](release-0.2.0.md)
 - [API migration in 0.2.0](api-migration.md)
 
 ## Design notes
@@ -64,6 +68,10 @@ script in [`scripts/`](../scripts) and its raw results.
 | [Line performance](line-performance-summary.md) ([full report](benchmarks/line-performance/report.md)) | The line instructions in 0.2.0 |
 | [`tryi` and error details (0.4.0)](benchmarks/tryi/README.md) | Cost of `tryi` and of the snapshot; pipelines without `tryi` before and after |
 | [The `txf` command line](benchmarks/cli/README.md) | `txf` before and after the 0.3.2 CLI fixes: read modes, memory, 1 to 200 MiB |
+| [Functions (0.5.0)](benchmarks/functions/README.md) | Pipelines without functions before and after (callgrind), and the cost of calls |
+| [Streaming line and chunk modes (0.5.0)](benchmarks/streaming/README.md) | `txf -r line`/`chunk-N` before and after streaming: memory and time on 50 and 200 MiB |
+| [Booleans as values (0.5.0)](benchmarks/booleans/README.md) | Engine benchmark before and after `VarValues::Bool`: instructions and wall times |
+| [Watchers (0.5.0)](benchmarks/watchers/README.md) | `txf --watch` before and after the shared statistics pass of the built-ins |
 | [Batch input](benchmarks/batch-io/report.md) · [Safe file I/O](benchmarks/safe-file-io/report.md) | File reading strategies |
 | [Watcher reliability](benchmarks/watcher-reliability/report.md) · [Watchers comparison](benchmarks/watchers-comparison-report.md) | Watcher overhead |
 | [Revision comparison](benchmarks/comparison-report.md) · [Buffered comparison](benchmarks/buffered-comparison-report.md) · [Steps 3–5](benchmarks/steps-345/report.md) · [Follow-up notes](benchmarks/internal-improvements.md) | Earlier revision-to-revision comparisons |

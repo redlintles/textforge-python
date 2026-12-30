@@ -6,8 +6,8 @@
 
 use textforge::{
     api::processor::{TextForgeProcessor, TextForgeProcessorMethods},
+    errors::{TextForgeError, TextForgeErrorCode},
     text::reader::read_from_text,
-    utils::errors::{TextForgeError, TextForgeErrorCode},
 };
 
 fn fail(lines: &[&str], input: &str) -> TextForgeError {

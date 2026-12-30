@@ -2,8 +2,8 @@
 //! See docs/benchmarks/line-performance/report.md for scope and limitations.
 use std::{borrow::Cow, hint::black_box, time::Instant};
 use textforge::{
+    errors::TextForgeError,
     tokens::{InstructionMethods, transforms::*},
-    utils::errors::TextForgeError,
 };
 
 /// Reference scanner copied from src/utils/lines.rs at the audited revision.
@@ -273,7 +273,7 @@ fn chain<'a>(
     Ok(input)
 }
 fn failure(message: &str) -> TextForgeError {
-    use textforge::utils::errors::TextForgeErrorCode;
+    use textforge::errors::TextForgeErrorCode;
     TextForgeError::new(
         TextForgeErrorCode::InvalidParameters(message.to_owned().into()),
         "audit prototype",

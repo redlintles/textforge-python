@@ -118,11 +118,13 @@ A callback error aborts the run with `ErrorStage::Callback`, code 27 and the
 callback's error message/name. It does not publish a partial report or overwrite
 an existing report. As in the core, successful runs reset accumulated results;
 failed runs may retain earlier completed observations until explicit `reset()`.
-The public core `WatcherList` methods retain their signatures. Its private keys
-now own reference-counted names; a private fallible bridge enables dynamic names
-and callback-error propagation without leaking static strings or changing the
-JSON schema. Existing built-in watcher identity/optimization stays available for
-existing native registrations.
+Since 0.5.0 the core `WatcherList::set_watcher` takes any name
+(`impl Into<Arc<str>>`) and `schedule_watcher` any `&str`, so native code needs
+no static strings either; the private fallible bridge remains for
+callback-error propagation, without changing the JSON schema. Built-ins
+registered by name (`set_builtin`, `txf --watch`) share the core's single
+statistics pass, as native registrations of the exact functions do; up to
+0.4.0 they were wrapped in closures and each counted the text on its own.
 
 ## Buffered documents and foreign streams
 
@@ -191,6 +193,30 @@ one text/variable argument. Accepted modes are `nfc`, `nfd`, `nfkc` and `nfkd`.
 The portable contract needs no new type or method: the shared registry and core
 implement validation, execution, nesting and persistence. Python forwards the
 same description. See [normalization semantics](unicode-normalization.md).
+
+## Pipeline validation (0.5.0)
+
+`api::validation` maps to `PortableProcessor::validate_text`, `validate_file`,
+`validate_bytecode` (associated functions) and `validate_pipeline` (a method,
+for registered pipelines). They return `PortableValidation` (`valid`,
+`instructions`, `diagnostics`); each `PortableDiagnostic` carries `severity`,
+`line`, `instruction` and the problem as a `BindingError` with stage
+`Validation`. See [pipeline validation](pipeline-validation.md).
+
+## Functions (0.5.0)
+
+Calls `<<name args>>` are part of the text of a parameter, so `InstructionSpec`
+takes them as they are (`Argument::Text`). `PortableProcessor::function_names()`
+lists the functions and `function_signature(name)` gives how a call is written
+(`getpt <pattern> [occurrence]`), so an adapter can complete or check calls
+before it loads a pipeline. The Rust API has no public counterpart: the list
+lives in `docs/functions.md`. See [functions](functions.md).
+
+## ASCII letters (0.5.0)
+
+Rust `to_ascii()` maps to `InstructionSpec` mnemonic `tasc` with no arguments.
+No new portable type or method: the registry and the core implement it. See
+[ASCII letters](ascii-letters.md).
 
 ## Logical lines (0.2.0)
 

@@ -3,7 +3,7 @@ use textforge::api::{
     TextForgeBuilderMethods,
     processor::{TextForgeProcessor, TextForgeProcessorMethods},
 };
-use textforge::utils::errors::TextForgeError;
+use textforge::errors::TextForgeError;
 
 fn main() -> Result<(), TextForgeError> {
     let mut processor = TextForgeProcessor::new();

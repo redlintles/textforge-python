@@ -8,9 +8,9 @@ pub mod processor {
             TextForgeBuilderMethods,
             processor::{TextForgeProcessor, TextForgeProcessorMethods},
         },
+        errors::TextForgeError,
         parser::resolve_var::TokenWrapper,
         tokens::transforms::{atb::Atb, ate::Ate, rpt::Rpt},
-        utils::errors::TextForgeError,
     };
     use uuid::Uuid;
 

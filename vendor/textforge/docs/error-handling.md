@@ -5,11 +5,11 @@ instruction that fails (`tryi`). Since 0.4.0.
 
 ## What an error carries
 
-Every error is a `TextForgeError` (`src/utils/errors.rs`):
+Every error is a `TextForgeError` (`src/errors.rs`):
 
 | Field or method | What it holds |
 |---|---|
-| `error_code` | The kind of error and its message. `get_error_code()` is its stable number (1–31), `name()` its stable name (`IndexOutOfRange`), `message()` the message, `hint()` a general suggestion when there is one. |
+| `error_code` | The kind of error and its message. `get_error_code()` is its stable number (1–33), `name()` its stable name (`IndexOutOfRange`), `message()` the message, `hint()` a general suggestion when there is one. |
 | `instruction` | Where it happened: the instruction's source line (`dlc 9 9;`), with `file:line ›`, `ppjn file:line ›` or `input line N ›` in front when the context adds them. |
 | `input` | What it is about: an excerpt of the text (never the whole document, rule 20), a parameter or a path. |
 | `trace()` | The instructions the error left, **outermost first**; the last one is the instruction that failed. Each frame has the instruction, its `file:line` when the pipeline came from a file, and a note from the container (`__COUNTER__ = 1 (iteration 2 of 3)`, ``block `b`, step 2 of 5``). |
@@ -65,16 +65,21 @@ The portable `BindingError` carries the same details (`kind`, `trace`,
 
 The numbers are stable. 31 is new in 0.4.0: the safety limits used to be
 `ValidationError` (20), like a structural rule, so a caller could not tell
-them apart. Codes 7 and 11 are never created and stay reserved. The
+them apart. 32 and 33 are new in 0.5.0, for function calls (`<<name args>>`).
+Also in 0.5.0, a value of the wrong type inside an expression (`[[ "a" + 1 ]]`)
+is an `IncompatibleTypeError` (23), not an `InvalidExprError` (30). Codes 7 and 11 are never created and stay reserved. The
 [inventory](audits/0.4.0-error-inventory.md) lists where each code is created.
 
 | Code | Name | Ignorable by `tryi` |
 |---|---|---|
 | 1–30 | `FileNotFound` … `InvalidExprError` | yes |
 | 31 | `LimitExceededError` (`max_generated_bytes`, `max_iterations`) | **no** |
+| 32 | `FunctionNotFound` (a call to a function that does not exist; found when loading) | yes |
+| 33 | `FunctionArityError` (a function called with the wrong number of arguments; found when loading) | yes |
 
 `TextForgeErrorCode::ignorable()` is a match without a wildcard, so a new code
-has to decide.
+has to decide. Outside the crate the enum is `#[non_exhaustive]` (since 0.5.0):
+a `match` on it needs a wildcard arm, and new codes do not break it.
 
 ## `tryi`: skip an instruction that fails
 
