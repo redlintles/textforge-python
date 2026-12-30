@@ -40,8 +40,16 @@ the upgrade notes below are behavior changes of the engine.
 - `tests/test_core_050.py` and Rust oracle cases for validation reports, function
   calls and booleans.
 
+### Known limitations
+
+- Corrupt bytecode with nested instructions, or extremely nested expressions, can
+  abort the process instead of raising `TextForgeError`. This is a core problem
+  (the bytecode one is also in 0.2.0); see `docs/lifecycle.md`. Do not load or
+  validate untrusted pipelines in your main process.
+
 ### Changed
 
+- README links are absolute, so they also work on the PyPI page.
 - Wheels ship the licenses of the embedded core, which is now
   **MIT OR Apache-2.0**, next to the binding's own GPL-3.0 text; the distribution
   check requires them. The license of the binding is unchanged.

@@ -4,10 +4,10 @@ Typed Python bindings for [TextForge](https://github.com/redlintles/textforge),
 implemented with PyO3 against its owned portable API. Distribution name:
 `textforgers`; Python import: `textforge`. Requires Python 3.10 or newer.
 
-This checkout prepares **0.3.0**, which embeds TextForge **0.5.0**. See
-[Changelog.md](Changelog.md) for changes since 0.2.0 — including the upgrade
+Version **0.3.0** embeds TextForge **0.5.0**. See
+[Changelog.md](https://github.com/redlintles/textforge-python/blob/main/Changelog.md) for changes since 0.2.0 — including the upgrade
 notes for pipelines written for TextForge 0.4.0 — and
-[the dependency snapshot](docs/dependencies.md) for tested versions.
+[the dependency snapshot](https://github.com/redlintles/textforge-python/blob/main/docs/dependencies.md) for tested versions.
 
 For a published release, use `pip install textforgers`; to build this checkout,
 use the commands below. Do not install the unrelated `textforge` distribution as a substitute.
@@ -84,7 +84,7 @@ retain the core's `{{variable}}`, `[[ expression ]]` and `<<function call>>` sem
 Indices, ranges and padding follow the Rust operations: every index, line
 numbers included, starts at 0, and `insert(0, text)` inserts at the start while
 any other index inserts **after** that character. See the
-[complete builder method reference](docs/builder-api.md).
+[complete builder method reference](https://github.com/redlintles/textforge-python/blob/main/docs/builder-api.md).
 
 `block_assoc` and `if_do_contains_each` accept either a reusable `Pipeline` body
 or a callback `(Pipeline) -> Pipeline`. These group callbacks run once during construction;
@@ -145,7 +145,7 @@ distinct output paths. Zero threads selects the engine's automatic worker count.
 `clone_pipeline`, `remove_transform`, `transform_exists`, `list_transforms`,
 `get_text_transform_vec`, typed `get_transform_vec` snapshots, execution profiles
 (`set_profile`/`profile`) and pipeline names (`set_pipeline_name`/`pipeline_name`). See the shipped
-PEP 561 annotations and [architecture](docs/architecture.md).
+PEP 561 annotations and [architecture](https://github.com/redlintles/textforge-python/blob/main/docs/architecture.md).
 
 ## Build and check
 
@@ -179,11 +179,11 @@ CI configures CPython 3.10–3.14 on Linux x86_64, Windows x86_64 and macOS arm6
 (`macos-15`). Local Linux checks do not establish those remote jobs have passed.
 
 The vendored core makes an independent clone and sdist self-contained without a
-parent TextForge checkout. [Release instructions](docs/releasing.md) describe
+parent TextForge checkout. [Release instructions](https://github.com/redlintles/textforge-python/blob/main/docs/releasing.md) describe
 wheel platforms, trusted publishing, source-package verification, and the steps
 that require the maintainer's PyPI account.
 
-See [development record](docs/development.md) for validation history and how to
+See [development record](https://github.com/redlintles/textforge-python/blob/main/docs/development.md) for validation history and how to
 resume development. The binding is distributed under GPL-3.0 (`LICENSE`). The
 embedded core is MIT OR Apache-2.0 since TextForge 0.5.0
 (`vendor/textforge/LICENSE-MIT`, `vendor/textforge/LICENSE-APACHE`).
@@ -227,9 +227,9 @@ Use `with BatchPool(2) as pool` and
 `process_batch_buffered([BufferTask(pipeline_id, input)], options)` returns one
 owned buffer or TextForgeError per task.
 
-See [API parity](docs/parity.md), [ownership and concurrency](docs/lifecycle.md),
-and [supported configurations](docs/compatibility.md). All fourteen binding rules
-and their evidence are tracked in [the compliance record](docs/compliance.md).
+See [API parity](https://github.com/redlintles/textforge-python/blob/main/docs/parity.md), [ownership and concurrency](https://github.com/redlintles/textforge-python/blob/main/docs/lifecycle.md),
+and [supported configurations](https://github.com/redlintles/textforge-python/blob/main/docs/compatibility.md). All fourteen binding rules
+and their evidence are tracked in [the compliance record](https://github.com/redlintles/textforge-python/blob/main/docs/compliance.md).
 
 ## Logical lines (introduced in 0.1.2)
 
@@ -249,7 +249,7 @@ pipeline = (
 assert pipeline("é\n\né\n🍌") == "é | 🍌"
 ```
 
-See [line operations](docs/lines.md) for every typed method, terminator rules and
+See [line operations](https://github.com/redlintles/textforge-python/blob/main/docs/lines.md) for every typed method, terminator rules and
 error behavior. The exact core commit is pinned in `vendor/CORE_REVISION`.
 
 ## Errors that explain themselves (TextForge 0.4.0)
@@ -357,9 +357,16 @@ assert checked.valid and len(checked.warnings) == 1  # Nothing runs after `end`.
 bytes in memory. `Diagnostic.line` counts from 1, as editors do;
 `Diagnostic.instruction` counts from 0. `Diagnostic.error` is a complete
 `TextForgeError` that was never raised. The core guides describe
-[functions](vendor/textforge/docs/functions.md),
-[values and types](vendor/textforge/docs/types.md) and
-[what validation checks](vendor/textforge/docs/pipeline-validation.md).
+[functions](https://github.com/redlintles/textforge-python/blob/main/vendor/textforge/docs/functions.md),
+[values and types](https://github.com/redlintles/textforge-python/blob/main/vendor/textforge/docs/types.md) and
+[what validation checks](https://github.com/redlintles/textforge-python/blob/main/vendor/textforge/docs/pipeline-validation.md).
+
+**Load bytecode only from sources you trust.** In TextForge 0.5.0 a corrupt or
+crafted bytecode file can abort the Python process instead of raising
+`TextForgeError`, in `read_from_bytecode_file` and in validation alike. Extremely
+nested expressions (tens of thousands of levels) in a text pipeline can do the
+same. Check untrusted pipelines in a separate process.
+See [known limits](https://github.com/redlintles/textforge-python/blob/main/docs/lifecycle.md#known-limits-of-the-embedded-engine).
 
 ## Scoped replacement maps
 
@@ -377,4 +384,4 @@ Configuration runs synchronously once, with a temporary builder. `end()` closes
 configuration and does not halt execution. Empty or unfinished definitions and
 reuse outside the callback are rejected; callback failures append nothing.
 The previous three-argument form remains supported; `add_replace_rule` explicitly
-adds a single rule. See [the builder API](docs/builder-api.md).
+adds a single rule. See [the builder API](https://github.com/redlintles/textforge-python/blob/main/docs/builder-api.md).

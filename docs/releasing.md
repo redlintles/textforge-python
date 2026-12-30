@@ -68,9 +68,19 @@ Rust 1.100 and CPython 3.12:
   and **319 Python tests**, with the Windows-only native-wide-path test skipped.
   `twine check` passed for wheel and sdist.
 
-Not checked locally: Rust 1.89 (the toolchain could not be downloaded), Windows,
-macOS and the other CPython versions. The remote CI matrix covers them and must
-pass before publication.
+The first CI run (commit `f297a6c`, 2026-12-30) passed on Linux and Windows for
+CPython 3.10-3.14, on macOS for 3.10 and 3.11, and for Rust 1.89, the quality job
+and the sdist rebuild. The macOS jobs for 3.12, 3.13 and 3.14 never ran: GitHub had
+no runner for them. `publish` needs every job, so they must pass in the publishing
+run.
+
+A black-box check installed the wheel, and separately the sdist, in clean virtual
+environments without test tools. On CPython 3.10-3.14 (Linux) 19 user scenarios
+passed, with results compared to plain Python: log triage, slugs, encoders against
+the standard library, random indices and functions, validation of whole files,
+persistence, batches, threads, processes, buffers, observers, limits and memory
+use. Pipelines and bytecode written by the published 0.2.0 gave the same results.
+Fuzzing found the limits listed in [lifecycle.md](lifecycle.md).
 
 ## Local validation for 0.2.0 (2026-11-18)
 

@@ -80,3 +80,19 @@ read, to check that they load. The GIL is released during the check. A report ow
 its data and stays valid after the processor or the pipeline is gone; its errors
 were never raised and hold no traceback. `validate_pipeline` borrows its processor
 like any other read.
+
+## Known limits of the embedded engine
+
+Found by fuzzing binding 0.3.0; binding 0.2.0 has the bytecode problem too. Both
+belong to the core, which this repository does not modify:
+
+- **Corrupt bytecode can abort the process.** Inside a nested instruction (`iter`,
+  `blk`, `ifdc`, `tryi`, `on*`) the core allocates the size a parameter declares
+  before comparing it with the bytes left. The outcome is a Rust panic
+  (`pyo3_runtime.PanicException`, not a `TextForgeError` nor an `Exception`) or an
+  allocation failure that ends the process.
+- **Extreme nesting can overflow the stack.** An expression with tens of thousands
+  of nested parentheses, or function calls nested that deep, ends the process.
+
+Files written by TextForge and pipelines of ordinary size are not affected. Handle
+untrusted pipelines in a separate process with a memory limit.
