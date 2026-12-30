@@ -37,6 +37,10 @@ to hide an adapter failure.
 | Buffer options/buffers/stream hooks | `BufferOptions`, `PortableBuffer`, `StreamReader`, `StreamWriter` | Byte reads, spill placement, explicit materialization, synchronous binary callbacks |
 | `Observers`, `Observation` | Same names | Builtins/custom callbacks, replacement, All schedule, reset/manual run/report |
 | `FilePath` | Same constructors/exporters; ordinary native Python paths also accepted | Lossless Unix bytes and Windows UTF-16 units |
+| `api::validation::validate_text`/`validate_file`/`validate_bytecode` | Static `Processor` methods of the same names | Return `ValidationReport`; `base_dir` accepts any native path |
+| `TextForgeProcessor::validate_pipeline` | `Processor.validate_pipeline(id)` | Same report for a registered pipeline |
+| `ValidationReport`, `Diagnostic`, `Severity` | `ValidationReport`, `Diagnostic` (frozen dataclasses), `Severity` (`"error"`/`"warning"`) | `is_valid()` is `valid`; `errors()`/`warnings()` are properties; each problem is an unraised `TextForgeError` |
+| Portable `function_names`/`function_signature` | Static `Processor` methods of the same names | List and `str \| None` |
 | `features()` | `features()` | bytecode/watchers/buffered enabled in this distribution |
 
 All optional processor facilities are exposed. Only the schedule implemented by
@@ -81,3 +85,16 @@ line-error cases use 0-based lines, nested-instruction cases build their inner
 instruction as a Rust `Box<dyn InstructionMethods>`, and every recorded error
 also carries `kind`, `cause`, `hint`, `ignorable` and `report`. File
 instructions are checked against real files in `tests/test_core_040.py`.
+
+## 0.3.0 core 0.5.0 refresh
+
+The embedded engine moves to TextForge 0.5.0 (revision in CORE_REVISION).
+`to_ascii`, the four `validate_*` methods and the two function-list methods are
+new and mapped. Function calls and booleans need no adapter code: they are text in
+parameters. The mapping test now reads every module of `src/api/portable` and the
+public functions of `src/api/validation.rs`. The regenerated oracles keep every
+0.4.0 result; the only changed value is the reworded message of an unknown
+built-in metric.
+
+Python `bool` arguments are still rejected: the core's builder takes no literal
+boolean. Write `"[[true]]"` or use a predicate.

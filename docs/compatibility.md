@@ -2,8 +2,8 @@
 
 | Component | Supported/configured contract | Verification |
 | --- | --- | --- |
-| Binding | Cargo/Python distribution 0.2.0; import `textforge` | Version metadata checked against the installed native extension |
-| Core | 0.4.0 at revision `6407329777e5d3c3875e8695ebc2b683f4d4f9e1` (`vendor/CORE_REVISION`); 0.3.x was skipped | Pinned patched source hashes, method mapping, independent Rust references |
+| Binding | Cargo/Python distribution 0.3.0; import `textforge` | Version metadata checked against the installed native extension |
+| Core | 0.5.0 at revision `862fbeb582979d46665ecd23850113a211a7a111` (`vendor/CORE_REVISION`) | Pinned patched source hashes, method mapping, independent Rust references |
 | Cargo features | bytecode, watchers, buffered enabled | Runtime features() checked in installed artifacts; test_access only in test-reference |
 | CPython | 3.10–3.14, ordinary GIL builds | CI matrix configured on every wheel platform; local verification is 3.12 |
 | Stable ABI | abi3-py310; metadata allows Python >=3.10 | Later interpreter versions remain unverified until added to CI; free-threaded Python and PyPy are not supported/tested targets |
@@ -33,8 +33,10 @@ rules. A filesystem may reject a non-UTF-8 filename with EILSEQ; only that file-
 case is then skipped. The representation/round-trip checks still run, and other
 I/O errors remain test failures. Windows native-wide checks remain platform-gated.
 
-Binding 0.2.0 embeds the TextForge 0.4.0 release commit `6407329777e5d3c3875e8695ebc2b683f4d4f9e1`
+Binding 0.3.0 embeds the TextForge 0.5.0 release commit `862fbeb582979d46665ecd23850113a211a7a111`
 (`vendor/CORE_REVISION`, also the `api_revision` of `api-parity.json`) without
-changes. Binding 0.1.3 embedded the 0.2.0 base; no binding release targeted
+changes. Binding 0.2.0 embedded core 0.4.0. Binding 0.1.3 embedded the 0.2.0 base; no binding release targeted
 0.3.x. Pipelines and bytecode written for the 0.2.0 engine must be reviewed for
-the behavior changes listed in the 0.2.0 section of the Changelog.
+the behavior changes listed in the 0.2.0 section of the Changelog, and those
+written for 0.4.0 for the ones in the 0.3.0 section. The bytecode format did not
+change in 0.5.0.

@@ -100,6 +100,7 @@ supported; `add_replace_rule` is the explicit single-rule operation.
 | `select_lines` | `start_line: int \| str \| Variable, end_line: int \| str \| Variable` |
 | `split_characters` | `` |
 | `split_select` | `pattern: str \| Variable, index: int \| str \| Variable` |
+| `to_ascii` | `` |
 | `to_html_escaped` | `` |
 | `to_html_unescaped` | `` |
 | `to_json_escaped` | `` |
@@ -167,12 +168,14 @@ construction; group helpers emit their own structural boundaries.
 - Text parameters accept strings or explicit variable references. String
   interpolation and regex semantics remain those of the Rust engine.
 - Counts and indices accept nonnegative integers, references, or text holding a
-  `[[ ]]` expression or `{{ }}` template that must give a non-negative integer
-  when the instruction runs. Booleans and floats are rejected; literal integers
+  `[[ ]]` expression, `{{ }}` template or `<<function call>>` that must give a
+  non-negative integer when the instruction runs (a search without a match gives
+  `false`, which is an `IncompatibleTypeError`). Booleans and floats are rejected; literal integers
   must fit u64 and the target's native size. Text that is neither is rejected
   when the plan is compiled.
 - val/var/mut_var convert literal integers to text, as the Rust builder does;
-  references remain references. Use eval for expression results.
+  references remain references. A value that is one `[[ ]]`, `<< >>` or `{{ }}`
+  keeps the boolean it gives. Use eval for expression results.
 - Python type and range errors are immediate. Structural policies are validated
   atomically by compile/register. Variable existence and input-dependent errors
   remain execution-time errors.
@@ -191,7 +194,7 @@ does not install methods dynamically. Generation reads the public Rust signature
 and registry parameter kinds. CI checks the committed output with --check.
 
 Run `python scripts/generate_builder_reference.py` to refresh the separate Rust
-reference executable and expected outputs after a reviewed core update. Its 89
+reference executable and expected outputs after a reviewed core update. Its 90
 cases invoke the real Rust builder, using its documented examples plus logical
 operations. --check re-executes it without changing the saved outputs. The special
 test-reference Cargo feature is used only for this test oracle, never for wheels.

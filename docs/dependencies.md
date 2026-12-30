@@ -3,11 +3,11 @@
 Verified against the official crates.io sparse index, PyPI JSON API and GitHub
 release endpoints on 2026-10-30. These are stable, non-yanked Rust releases;
 Python tools and Actions retain the pins from the 0.1.2 audit; the same tool
-versions are used to validate 0.1.3 and 0.2.0.
+versions are used to validate 0.1.3, 0.2.0 and 0.3.0.
 
 ## Rust
 
-| Direct dependency | Locked version for 0.2.0 |
+| Direct dependency | Locked version for 0.3.0 |
 | --- | --- |
 | PyO3 | 0.30.1 |
 | tempfile | 3.27.0 |
@@ -24,9 +24,9 @@ versions are used to validate 0.1.3 and 0.2.0.
 | evalexpr | 13.1.0 |
 | unicode-normalization | 0.1.26 |
 
-Binding 0.2.0 embeds TextForge 0.4.0 at revision
-`6407329777e5d3c3875e8695ebc2b683f4d4f9e1`. The core sources are copied from that revision; only its workspace
-section is removed for the independent binding workspace. The core's own
+Binding 0.3.0 embeds TextForge 0.5.0 at revision
+`862fbeb582979d46665ecd23850113a211a7a111`. The core sources are copied from that revision; only its workspace
+section is removed for the independent binding workspace. No locked dependency changed between binding 0.2.0 and 0.3.0. The core's own
 requirements decide the graph: `rand` and `random-string` (with the unmaintained
 `instant`) left it in TextForge 0.3.0, `uuid` and `html-escape` moved to the
 versions above, and `shell-words` is now only a core dev-dependency. Python

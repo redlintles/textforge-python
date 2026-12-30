@@ -1,19 +1,19 @@
 # Release procedure
 
-The prepared binding version is **0.2.0**; the vendored engine is TextForge 0.4.0 at the exact release revision in `vendor/CORE_REVISION`. This checkout
+The prepared binding version is **0.3.0**; the vendored engine is TextForge 0.5.0 at the exact release revision in `vendor/CORE_REVISION`. This checkout
 does not publish itself. The maintainer reviews CI, pushes/tags the approved
 commit and initiates publication. See [Changelog.md](../Changelog.md) and the
 [dependency snapshot](dependencies.md).
 
-1. Start from the reviewed binding commit and a clean worktree. Confirm 0.2.0 in
+1. Start from the reviewed binding commit and a clean worktree. Confirm 0.3.0 in
    Cargo.toml, the textforgers Cargo.lock entry and the compatibility document.
    Python version metadata is derived from Cargo.toml, not duplicated in Python.
 2. Activate a clean environment, install pip 26.2.2, then `python -m pip install
    --group dev`. Use a new empty artifact directory. Build with
-   `maturin build --release --locked --sdist --out dist/0.2.0`, install exactly
-   textforgers==0.2.0 from that directory, and run `python scripts/check.py`.
-3. Run `python scripts/check_distribution.py --wheel-dir dist/0.2.0 --types` and
-   `python -m twine check dist/0.2.0/*`. The validator rejects wheels whose metadata
+   `maturin build --release --locked --sdist --out dist/0.3.0`, install exactly
+   textforgers==0.3.0 from that directory, and run `python scripts/check.py`.
+3. Run `python scripts/check_distribution.py --wheel-dir dist/0.3.0 --types` and
+   `python -m twine check dist/0.3.0/*`. The validator rejects wheels whose metadata
    disagrees with the source version, and checks installed resources/capabilities.
    Do not mix older candidate artifacts into this directory.
 4. Unpack the sdist outside both repositories, rebuild with `--release --locked`,
@@ -30,7 +30,7 @@ commit and initiates publication. See [Changelog.md](../Changelog.md) and the
    pypi/testpypi. Configure required maintainer reviewers on both environments.
    Merely naming an environment in YAML does not enforce manual approval.
 7. After approval, push the reviewed commit yourself. Dispatch CI with destination
-   testpypi, then install textforgers==0.2.0 from TestPyPI in a clean environment
+   testpypi, then install textforgers==0.3.0 from TestPyPI in a clean environment
    and verify it. Use the distribution name textforgers; do not install another
    distribution that provides the same textforge import.
 8. Review the successful candidate jobs and artifacts, then manually dispatch the
@@ -51,6 +51,26 @@ Official references:
 - [PyO3 0.30.1](https://pyo3.rs/v0.30.1/).
 - [Trusted publisher setup](https://docs.pypi.org/trusted-publishers/adding-a-publisher/).
 - [macOS 14 runner retirement](https://github.blog/changelog/2026-10-01-github-actions-macos-14-runner-image-retirement/).
+
+## Local validation for 0.3.0 (2026-12-30)
+
+The prepared source pins core 0.5.0 release revision
+`862fbeb582979d46665ecd23850113a211a7a111`. Checks ran on Linux x86_64 with
+Rust 1.100 and CPython 3.12:
+
+- `scripts/check.py` passed in full, embedded-core checklist included.
+- **90 builder** and **65 processor** reference cases (86 fixture rows with the shared
+  pipeline sources) come from the real 0.5.0
+  engine and reproduce on re-execution. Of the 0.4.0 cases, only the message of an
+  unknown built-in metric changed.
+- **284 Rust source files** are integrity-checked.
+- The release wheel, built from the sdist, passed `check_distribution.py --types`
+  and **319 Python tests**, with the Windows-only native-wide-path test skipped.
+  `twine check` passed for wheel and sdist.
+
+Not checked locally: Rust 1.89 (the toolchain could not be downloaded), Windows,
+macOS and the other CPython versions. The remote CI matrix covers them and must
+pass before publication.
 
 ## Local validation for 0.2.0 (2026-11-18)
 

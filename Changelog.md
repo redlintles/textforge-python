@@ -3,7 +3,52 @@
 Changes are grouped by binding version. Publication dates are omitted where the
 Git history only establishes a version change, not an uploaded release.
 
-## 0.2.0 — Unreleased
+## 0.3.0 — Unreleased
+
+Embeds **TextForge 0.5.0** (revision `862fbeb582979d46665ecd23850113a211a7a111`, the commit published to
+crates.io). Every existing method, class and argument keeps its name and order;
+the upgrade notes below are behavior changes of the engine.
+
+### Upgrade notes (behavior of the embedded engine)
+
+- `<<name>>` and `<<name args>>` with a valid name are now **function calls** in
+  every parameter that accepts `{{ }}` and `[[ ]]`. Text that held them literally
+  now calls the function, or fails in `compile()`/`register()` when the name is
+  unknown. Write `\<<` to keep the text; `\<<` and `\>>` print `<<` and `>>`
+  (before, the backslash was kept).
+- Expressions may give booleans: `[[ 1 < 2 ]]` is `true` instead of failing with
+  `InvalidExprError`.
+- A type error inside an expression (`[[ "a" + 1 ]]`) is an
+  `IncompatibleTypeError` (code 23) instead of an `InvalidExprError` (30).
+- The `line_count` metric counts lines like `__LINES__`: a lone CR, VT, FF, NEL,
+  LS and PS also end a line.
+- New error codes: 32 (`FunctionNotFound`) and 33 (`FunctionArityError`).
+- The message for an unknown built-in metric is reworded; its code is unchanged.
+
+### Added
+
+- `Processor.validate_text(source, base_dir=None)`, `validate_file(path)`,
+  `validate_bytecode(data)` (static methods) and `validate_pipeline(id)` check a
+  pipeline without running it. They return a `ValidationReport` whose `Diagnostic`
+  values hold `severity`, `line`, `instruction` and a complete `TextForgeError`.
+- `Processor.function_names()` and `Processor.function_signature(name)` list the
+  20 functions a pipeline can call.
+- `Pipeline.to_ascii()` (`tasc`) removes the modifiers of Latin letters and
+  expands Latin ligatures.
+- Function calls work through the existing builder, numeric parameters included:
+  `on_line('<<findln "^BEGIN">>', ...)`.
+- `tests/test_core_050.py` and Rust oracle cases for validation reports, function
+  calls and booleans.
+
+### Changed
+
+- Wheels ship the licenses of the embedded core, which is now
+  **MIT OR Apache-2.0**, next to the binding's own GPL-3.0 text; the distribution
+  check requires them. The license of the binding is unchanged.
+- The parity test reads every module of the core's portable API, so a new one
+  cannot be missed, and maps the core's validation functions.
+
+## 0.2.0 — 2026-11-18
 
 Embeds **TextForge 0.4.0** (revision `6407329777e5d3c3875e8695ebc2b683f4d4f9e1`); binding releases for
 0.3.x were skipped. The public structure of the API is unchanged: every

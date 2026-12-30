@@ -71,3 +71,12 @@ processing included; changing it never changes results within the limits.
 `Pipeline.compile()` executables use the core default profile (`balanced`). Error
 details are copied into the Python exception when it is raised, so they stay valid
 after the processor or pipeline is gone.
+
+## Validation (0.3.0)
+
+Validation never executes an instruction or processes text, so file instructions
+have no side effects while a pipeline is checked. Joined pipelines (`ppjn`) are
+read, to check that they load. The GIL is released during the check. A report owns
+its data and stays valid after the processor or the pipeline is gone; its errors
+were never raised and hold no traceback. `validate_pipeline` borrows its processor
+like any other read.

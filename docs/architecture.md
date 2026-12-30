@@ -1,13 +1,13 @@
 # Binding architecture
 
 `python/textforge/__init__.py` supplies a fully annotated, immutable construction
-facade. All 86 generated instruction methods (plus `define_replace_map`) are
+facade. All 87 generated instruction methods (plus `define_replace_map`) are
 explicit Python definitions matching the vendored Rust builder, plus its
 block/conditional methods. A maintenance generator
 reads the pinned Rust trait signatures and registry parameter categories, emits
 statically typed methods into Pipeline, and fails CI if that source drifts.
 Numeric parameters are typed `int | str | Variable` (text is a `[[ ]]`
-expression or `{{ }}` template for the engine); Rust `Into<TokenWrapper>`
+expression, `{{ }}` template or `<<function call>>` for the engine); Rust `Into<TokenWrapper>`
 parameters (`try_ignore`, `on_*`) are typed `Pipeline | Instruction`. There
 is no runtime method injection or __getattr__ dispatch. Builder-specific numeric
 normalization for val/var/mut_var is preserved in the argument conversion helpers.
@@ -53,12 +53,12 @@ runtime, Rust engine object, pointer, or borrowed text escapes into Python.
 ## Engine snapshot
 
 `vendor/CORE_REVISION` records the TextForge Git revision. Its tracked `src`, tests,
-pipeline fixtures, README, Cargo manifest/lockfile, and license were copied,
-excluding `src/bindings`. The core manifest's original workspace section was
+pipeline fixtures, built-in games, guides, README, Cargo manifest/lockfile, and
+licenses were copied, excluding `src/bindings`, `scripts` and repository tooling. The core manifest's original workspace section was
 removed so that it participates as a path dependency in this independent workspace.
 Large benchmark data files are omitted; the unit/integration tests generate their
 own data or use the included pipeline fixtures. There are no core implementation
-changes in the snapshot. Binding 0.2.0 uses the core 0.4.0 release revision
+changes in the snapshot. Binding 0.3.0 uses the core 0.5.0 release revision
 recorded in CORE_REVISION, with its original dependency bounds. The integrity map hashes every vendored Rust source
 file, including transform implementations and their tests; it is not limited to
 public API files. See dependencies.md.
@@ -79,7 +79,7 @@ parity contract](parity.md), [lifecycle rules](lifecycle.md), and the
 [compatibility matrix](compatibility.md).
 
 Native adaptation is split by responsibility: src/processor.rs delegates processor
-operations, paths.rs owns path/capability/pool adaptation, buffers.rs invokes binary
+operations, validation.rs copies validation reports and lists the functions, paths.rs owns path/capability/pool adaptation, buffers.rs invokes binary
 stream hooks, and observers.rs invokes callbacks and exposes references to Python
 GC. The Python facade follows those module boundaries; __init__.py retains the
 explicit fluent builder and public exports.
@@ -93,7 +93,7 @@ resolve at runtime and are visible to static checkers and IDEs.
 
 `scripts/generate_builder_reference.py` builds a separate Rust reference executable
 using TextForgeBuilderMethods and the original builder's doctest inputs, plus
-logical examples. Its saved results (89 cases) are compared to Python execution
+logical examples. Its saved results (90 cases) are compared to Python execution
 for every builder method except the five file instructions, which
 `tests/test_core_040.py` checks against real files. Expected outputs are obtained from actual Rust builder calls,
 not from the portable mnemonic mapping. CI re-executes the oracle before Python
@@ -109,9 +109,9 @@ and buffered features; test helpers are not enabled in release packages.
 
 ## Processor conformance
 
-The separate processor_reference Rust executable covers successful results and
-all structured error fields, including the 0.4.0 details (`kind`, `cause`,
-`hint`, `ignorable` and `report`). scripts/generate_processor_reference.py --check
+The separate processor_reference Rust executable covers successful results,
+validation reports, function calls and all structured error fields, including the
+0.4.0 details (`kind`, `cause`, `hint`, `ignorable` and `report`). scripts/generate_processor_reference.py --check
 re-executes it and verifies the pinned revision and saved fixture. Production
 adapters never use this executable or test-only core internals. The API mapping
 also records source hashes so signature/behavior changes force a parity review.

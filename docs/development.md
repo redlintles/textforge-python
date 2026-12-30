@@ -203,3 +203,16 @@ processor; line tests were rewritten for 0-based lines.
 
 Not done here: release wheels, the sdist rebuild outside the checkout, remote CI
 and publication. Run releasing.md before publishing 0.2.0.
+
+## 2026-12-30: prepare binding 0.3.0 (core 0.5.0)
+
+The maintainer asked to update the binding to TextForge 0.5.0. The core is copied
+unchanged from the published release commit in CORE_REVISION; only its workspace
+section is removed.
+
+Adapter work: `src/validation.rs` copies portable validation reports and lists the
+functions; `_validation.py` holds the `ValidationReport` and `Diagnostic` value
+objects. Severity names come from the core. `to_ascii` was generated. Function
+calls and booleans travel as text, so the builder only documents them. The
+processor oracle gained validation, function and boolean cases whose pipelines are
+stored in the fixture and shared by both sides.

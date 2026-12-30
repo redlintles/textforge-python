@@ -4,9 +4,9 @@ Typed Python bindings for [TextForge](https://github.com/redlintles/textforge),
 implemented with PyO3 against its owned portable API. Distribution name:
 `textforgers`; Python import: `textforge`. Requires Python 3.10 or newer.
 
-This checkout prepares **0.2.0**, which embeds TextForge **0.4.0**. See
-[Changelog.md](Changelog.md) for changes since 0.1.3 — including the upgrade
-notes for pipelines written for TextForge 0.2.0 — and
+This checkout prepares **0.3.0**, which embeds TextForge **0.5.0**. See
+[Changelog.md](Changelog.md) for changes since 0.2.0 — including the upgrade
+notes for pipelines written for TextForge 0.4.0 — and
 [the dependency snapshot](docs/dependencies.md) for tested versions.
 
 For a published release, use `pip install textforgers`; to build this checkout,
@@ -69,8 +69,8 @@ assert blocks.call_block("suffix").compile()("é") == "é!"
 ```
 
 Text arguments accept `str | Variable`; counts and indices accept
-`int | str | Variable`, where text is a `[[ ]]` expression or `{{ }}` template the
-engine resolves when the instruction runs (`on_line("[[__LINES__ - 1]]", ...)`).
+`int | str | Variable`, where text is a `[[ ]]` expression, `{{ }}` template or
+`<<function call>>` the engine resolves when the instruction runs (`on_line("[[__LINES__ - 1]]", ...)`).
 `val`, `var` and `mut_var` also accept integer values and follow Rust's conversion
 to string-valued context entries. `get_var("name")` is the convenient counterpart
 of Rust's helper; `Variable("name")` remains available. Booleans and unsupported
@@ -80,7 +80,7 @@ then pass the portable layer's native-size checks.
 `iter(times, inner)` accepts a one-instruction `Pipeline`, an `Instruction`
 snapshot or a `Variable` reference. It repeats exactly one instruction, as in
 Rust; empty plans, multiple instructions and logical groups are rejected. Strings
-retain the core's `{{variable}}` and `[[ expression ]]` interpolation semantics.
+retain the core's `{{variable}}`, `[[ expression ]]` and `<<function call>>` semantics.
 Indices, ranges and padding follow the Rust operations: every index, line
 numbers included, starts at 0, and `insert(0, text)` inserts at the start while
 any other index inserts **after** that character. See the
@@ -158,11 +158,11 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade pip==26.2.2
 python -m pip install --group dev
-maturin build --release --locked --sdist --out dist/0.2.0
-python -m pip install --force-reinstall --no-deps --no-index --find-links dist/0.2.0 textforgers==0.2.0
+maturin build --release --locked --sdist --out dist/0.3.0
+python -m pip install --force-reinstall --no-deps --no-index --find-links dist/0.3.0 textforgers==0.3.0
 python scripts/check.py
-python scripts/check_distribution.py --wheel-dir dist/0.2.0 --types
-python -m twine check dist/0.2.0/*
+python scripts/check_distribution.py --wheel-dir dist/0.3.0 --types
+python -m twine check dist/0.3.0/*
 ```
 
 On Windows, activate the environment with `.venv\Scripts\Activate.ps1` in
@@ -184,8 +184,9 @@ wheel platforms, trusted publishing, source-package verification, and the steps
 that require the maintainer's PyPI account.
 
 See [development record](docs/development.md) for validation history and how to
-resume development. GPLv3 license
-text is preserved from the core in `LICENSE` and `vendor/textforge/LICENSE`.
+resume development. The binding is distributed under GPL-3.0 (`LICENSE`). The
+embedded core is MIT OR Apache-2.0 since TextForge 0.5.0
+(`vendor/textforge/LICENSE-MIT`, `vendor/textforge/LICENSE-APACHE`).
 
 ## Observers, buffers and worker pools
 
@@ -232,7 +233,7 @@ and their evidence are tracked in [the compliance record](docs/compliance.md).
 
 ## Logical lines (introduced in 0.1.2)
 
-This binding includes TextForge **0.4.0**. Line numbers start at **0**, like every
+Line numbers start at **0**, like every
 other index (they started at 1 up to binding 0.1.3):
 
 ```python
@@ -307,6 +308,58 @@ bytecode pipeline in a new context (bytecode exports embed it). Relative paths o
 pipelines built in Python start from the working directory. Built-in variables
 `__LEN_CHARS__`, `__LINES__`, `__TEXTFORGE_VERSION__`, `__PIPELINE_NAME__` and
 `__INPUT_FILE__` can be read in `{{ }}` and `[[ ]]`.
+
+## Functions, booleans and validation (TextForge 0.5.0)
+
+`<<name args>>` calls a function about the text the instruction receives. It works
+in any parameter, inside `[[ ]]` and nested, and gives an integer, a text or a
+boolean. Unknown names and wrong argument counts fail in `compile()`, before any
+text is processed. A search that finds nothing gives `false`. Write `\\<<` in a
+Python string literal (`\<<` in the pipeline) to keep `<<` as text.
+
+```python
+from textforge import Pipeline, Processor
+
+report = Pipeline().add_to_end(' ([[ <<count "ERROR">> ]] errors)')
+assert report.compile()("ERROR a ERROR") == "ERROR a ERROR (2 errors)"
+
+heading = Pipeline().on_line('<<findln "^BEGIN">>', Pipeline().to_uppercase_all())
+assert heading.compile()("x\nBEGIN here") == "x\nBEGIN HERE"
+
+flagged = Pipeline().val("failed", '<<has "ERROR">>').add_to_end(" {{failed}}")
+assert flagged.compile()("ok") == "ok false"
+
+assert Processor.function_signature("getck") == "getck <start> <end>"
+assert "count" in Processor.function_names()
+assert Pipeline().to_ascii().compile()("Coração") == "Coracao"
+```
+
+Validation checks a pipeline without running it and reports **every** problem,
+including the ones that would only appear during a run:
+
+```python
+from textforge import Processor
+
+result = Processor.validate_text("tua;\nraw '(' 'x';\nate '{{missing}}';\n")
+assert not result.valid
+assert [(item.line, item.error.kind) for item in result.errors] == [
+    (2, "TextParsingError"),
+    (3, "VariableNotFound"),
+]
+
+processor = Processor()
+identifier = processor.create_pipeline().end().to_reverse().build()
+checked = processor.validate_pipeline(identifier)
+assert checked.valid and len(checked.warnings) == 1  # Nothing runs after `end`.
+```
+
+`validate_file(path)` accepts text and bytecode, and `validate_bytecode(data)`
+bytes in memory. `Diagnostic.line` counts from 1, as editors do;
+`Diagnostic.instruction` counts from 0. `Diagnostic.error` is a complete
+`TextForgeError` that was never raised. The core guides describe
+[functions](vendor/textforge/docs/functions.md),
+[values and types](vendor/textforge/docs/types.md) and
+[what validation checks](vendor/textforge/docs/pipeline-validation.md).
 
 ## Scoped replacement maps
 
