@@ -1,5 +1,5 @@
 {
-  "core_revision": "6407329777e5d3c3875e8695ebc2b683f4d4f9e1",
+  "core_revision": "862fbeb582979d46665ecd23850113a211a7a111",
   "cases": {
     "unicode": {
       "ok": "🍌é\u0000é"
@@ -166,14 +166,14 @@
       "error": {
         "code": 25,
         "stage": "conversion",
-        "message": "unknown built-in metric `missing`; available metrics: current_len_bytes, current_len_chars, byte_delta, char_delta, word_count, word_count_delta, line_count, is_empty, is_unchanged, whitespace_count, digit_count, alpha_count, uppercase_count, lowercase_count, unique_char_count",
+        "message": "unknown built-in watcher `missing`; available: current_len_bytes, current_len_chars, byte_delta, char_delta, word_count, word_count_delta, line_count, is_empty, is_unchanged, whitespace_count, digit_count, alpha_count, uppercase_count, lowercase_count, unique_char_count",
         "instruction": "",
         "input": "missing",
         "kind": "WatcherNotFoundError",
         "cause": null,
         "hint": "`txf --help` lists the built-in watchers",
         "ignorable": true,
-        "report": "error[25] WatcherNotFoundError: unknown built-in metric `missing`; available metrics: current_len_bytes, current_len_chars, byte_delta, char_delta, word_count, word_count_delta, line_count, is_empty, is_unchanged, whitespace_count, digit_count, alpha_count, uppercase_count, lowercase_count, unique_char_count\n\n  Input: missing\n\n  Hint: `txf --help` lists the built-in watchers"
+        "report": "error[25] WatcherNotFoundError: unknown built-in watcher `missing`; available: current_len_bytes, current_len_chars, byte_delta, char_delta, word_count, word_count_delta, line_count, is_empty, is_unchanged, whitespace_count, digit_count, alpha_count, uppercase_count, lowercase_count, unique_char_count\n\n  Input: missing\n\n  Hint: `txf --help` lists the built-in watchers"
       }
     },
     "invalid_utf8": {
@@ -188,6 +188,218 @@
         "hint": null,
         "ignorable": true,
         "report": "error[29] InvalidUtf8Error: the text is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 0"
+      }
+    },
+    "validate_source_clean": {
+      "ok": "tua;\nate <<count \"a\">>;\n"
+    },
+    "validate_clean": {
+      "ok": "true 2\n"
+    },
+    "validate_source_problems": {
+      "ok": "// é\nnope;\nraw '(' 'x';\nate '{{m}}';\nate <<cuont \"a\">>;\nate <<count>>;\n"
+    },
+    "validate_problems": {
+      "ok": "false 2\nerror|2|-|2|TokenNotFound|unknown instruction `nope`; see the instruction index (docs.rs/textforge, module `tokens`)|nope;\nerror|3|0|17|TextParsingError|`(` is not a valid regular expression|raw '(' 'x';\nerror|4|1|9|VariableNotFound|no instruction of the pipeline defines the variable `m`; reading it fails|ate '{{m}}';\nerror|5|-|32|FunctionNotFound|there is no function named `cuont`; did you mean `count`? (to write `<<` as text, escape it: `\\<<`)|ate <<cuont \"a\">>;\nerror|6|-|33|FunctionArityError|`count` takes 1 argument, but `<<count>>` gives 0; write it as <<count <pattern>>>|ate <<count>>;\n"
+    },
+    "validate_source_order": {
+      "ok": "ate '{{n}}';\nvar n = 1;\nval a = 1;\nval a = 2;\n"
+    },
+    "validate_order": {
+      "ok": "false 4\nerror|1|0|9|VariableNotFound|the variable `n` is read before the instruction that defines it; move the definition above this line|ate '{{n}}';\nerror|4|3|10|NonMutableVariableError|`a` was defined with `val` and cannot be defined again|val a = 2;\n"
+    },
+    "validate_source_expressions": {
+      "ok": "ate '[[ 1 + ]]';\nate '[[ 1 / 0 ]]';\n"
+    },
+    "validate_expressions": {
+      "ok": "false 2\nerror|1|0|30|InvalidExprError|An operator expected 2 arguments, but got 1.|ate '[[ 1 + ]]';\nerror|2|1|30|InvalidExprError|cannot divide the integer 1 by the integer 0|ate '[[ 1 / 0 ]]';\n"
+    },
+    "validate_source_warnings": {
+      "ok": "end;\ntua;\n"
+    },
+    "validate_warnings": {
+      "ok": "true 2\nwarning|2|1|20|ValidationError|this instruction and the ones after it never run: an `end` before them stops the pipeline|tua;\n"
+    },
+    "validate_source_empty": {
+      "ok": ""
+    },
+    "validate_empty": {
+      "ok": "true 0\nwarning|-|-|20|ValidationError|the pipeline has no instructions: it returns the text unchanged|\n"
+    },
+    "validate_details": {
+      "error": {
+        "code": 17,
+        "stage": "validation",
+        "message": "`(` is not a valid regular expression",
+        "instruction": "raw '(' 'x';",
+        "input": "(",
+        "kind": "TextParsingError",
+        "cause": "regex parse error:\n    (\n    ^\nerror: unclosed group",
+        "hint": null,
+        "ignorable": true,
+        "report": "error[17] TextParsingError: `(` is not a valid regular expression\n  --> raw '(' 'x';\n\n  Input: (\n\n  Caused by: regex parse error:\n    (\n    ^\nerror: unclosed group"
+      }
+    },
+    "validate_registered": {
+      "ok": "false 1\nerror|-|0|9|VariableNotFound|no instruction of the pipeline defines the variable `missing`; reading it fails|ate {{missing}};\n"
+    },
+    "validate_missing_id": {
+      "error": {
+        "code": 3,
+        "stage": "execution",
+        "message": "no pipeline is registered with the id `missing`; use the id returned when the pipeline was registered",
+        "instruction": "processor",
+        "input": "missing",
+        "kind": "TokenArrayNotFound",
+        "cause": null,
+        "hint": null,
+        "ignorable": true,
+        "report": "error[3] TokenArrayNotFound: no pipeline is registered with the id `missing`; use the id returned when the pipeline was registered\n  --> processor\n\n  Input: missing"
+      }
+    },
+    "call_input": {
+      "ok": "a,bé\nsecond a"
+    },
+    "call_source_count": {
+      "ok": "<<count \"a\">>"
+    },
+    "call_count": {
+      "ok": "a,bé\nsecond a2"
+    },
+    "call_source_nested": {
+      "ok": "<<getck 0 <<findpt \",\">>>>"
+    },
+    "call_nested": {
+      "ok": "a,bé\nsecond aa,"
+    },
+    "call_source_line": {
+      "ok": "<<getln 1>>"
+    },
+    "call_line": {
+      "ok": "a,bé\nsecond asecond a"
+    },
+    "call_source_group": {
+      "ok": "<<getgp \"(b)(é)\" 2>>"
+    },
+    "call_group": {
+      "ok": "a,bé\nsecond aé"
+    },
+    "call_source_predicate": {
+      "ok": "<<has \"é\">>"
+    },
+    "call_predicate": {
+      "ok": "a,bé\nsecond atrue"
+    },
+    "call_source_no_match": {
+      "ok": "<<findpt \"zzz\">>"
+    },
+    "call_no_match": {
+      "ok": "a,bé\nsecond afalse"
+    },
+    "call_source_expression": {
+      "ok": "[[ <<count \"a\">> + 3 ]]"
+    },
+    "call_expression": {
+      "ok": "a,bé\nsecond a5"
+    },
+    "call_source_boolean": {
+      "ok": "[[ 1 < 2 ]]"
+    },
+    "call_boolean": {
+      "ok": "a,bé\nsecond atrue"
+    },
+    "call_source_escaped": {
+      "ok": "\\<<count>>"
+    },
+    "call_escaped": {
+      "ok": "a,bé\nsecond a<<count>>"
+    },
+    "call_source_not_a_call": {
+      "ok": "<< x >>"
+    },
+    "call_not_a_call": {
+      "ok": "a,bé\nsecond a<< x >>"
+    },
+    "call_source_unknown": {
+      "ok": "<<cuont \"a\">>"
+    },
+    "call_unknown": {
+      "error": {
+        "code": 32,
+        "stage": "validation",
+        "message": "there is no function named `cuont`; did you mean `count`? (to write `<<` as text, escape it: `\\<<`)",
+        "instruction": "",
+        "input": "<<cuont \"a\">>",
+        "kind": "FunctionNotFound",
+        "cause": null,
+        "hint": "docs/functions.md lists the functions; write \\<< to keep `<<` as text",
+        "ignorable": true,
+        "report": "error[32] FunctionNotFound: there is no function named `cuont`; did you mean `count`? (to write `<<` as text, escape it: `\\<<`)\n\n  Input: <<cuont \\\"a\\\">>\n\n  Hint: docs/functions.md lists the functions; write \\<< to keep `<<` as text"
+      }
+    },
+    "call_source_arity": {
+      "ok": "<<count>>"
+    },
+    "call_arity": {
+      "error": {
+        "code": 33,
+        "stage": "validation",
+        "message": "`count` takes 1 argument, but `<<count>>` gives 0; write it as <<count <pattern>>>",
+        "instruction": "",
+        "input": "<<count>>",
+        "kind": "FunctionArityError",
+        "cause": null,
+        "hint": "docs/functions.md gives the arguments of each function; quote an argument that holds spaces",
+        "ignorable": true,
+        "report": "error[33] FunctionArityError: `count` takes 1 argument, but `<<count>>` gives 0; write it as <<count <pattern>>>\n\n  Input: <<count>>\n\n  Hint: docs/functions.md gives the arguments of each function; quote an argument that holds spaces"
+      }
+    },
+    "call_source_type_error": {
+      "ok": "[[ 1 && true ]]"
+    },
+    "call_type_error": {
+      "error": {
+        "code": 23,
+        "stage": "execution",
+        "message": "a condition (such as `a > 1`) is needed here, but this is the integer 1; TextForge values are integers, text and booleans; a variable holding text that is not an integer (`2.5`, `yes`, also the text `true` that `var x true` stores) is text, while `[[1 < 2]]` and `<<has \"x\">>` give booleans",
+        "instruction": "ate '[[ 1 && true ]]';",
+        "input": " 1 && true ",
+        "kind": "IncompatibleTypeError",
+        "cause": null,
+        "hint": null,
+        "ignorable": true,
+        "report": "error[23] IncompatibleTypeError: a condition (such as `a > 1`) is needed here, but this is the integer 1; TextForge values are integers, text and booleans; a variable holding text that is not an integer (`2.5`, `yes`, also the text `true` that `var x true` stores) is text, while `[[1 < 2]]` and `<<has \"x\">>` give booleans\n  --> ate '[[ 1 && true ]]';\n\n  Trace (outermost first):\n    → ate '[[ 1 && true ]]';  ← failed here\n\n  Input:  1 && true "
+      }
+    },
+    "call_source_missing_line": {
+      "ok": "<<getln 9>>"
+    },
+    "call_missing_line": {
+      "error": {
+        "code": 12,
+        "stage": "execution",
+        "message": "line 9 does not exist: the text has 2 lines (valid lines 0 to 1)",
+        "instruction": "getln",
+        "input": "a,bé\nsecond a",
+        "kind": "IndexOutOfRange",
+        "cause": null,
+        "hint": "indices count characters, words and lines from 0; the last character is __LEN_CHARS__ - 1 and the last line __LINES__ - 1 (see docs/indices-and-ranges.md)",
+        "ignorable": true,
+        "report": "error[12] IndexOutOfRange: line 9 does not exist: the text has 2 lines (valid lines 0 to 1)\n  --> getln\n\n  Trace (outermost first):\n    → ate '<<getln 9>>';  ← failed here\n\n  Input: a,bé\\nsecond a\n\n  Hint: indices count characters, words and lines from 0; the last character is __LEN_CHARS__ - 1 and the last line __LINES__ - 1 (see docs/indices-and-ranges.md)"
+      }
+    },
+    "boolean_in_number": {
+      "error": {
+        "code": 23,
+        "stage": "execution",
+        "message": "`<<findpt \"zzz\">>` gives the boolean false, but this parameter needs a non-negative integer (a search such as `<<findln \"x\">>` gives false when nothing matches: test it first with `<<has \"x\">>` or `[[ ... == false ]]`)",
+        "instruction": "dls '<<findpt \"zzz\">>';",
+        "input": "",
+        "kind": "IncompatibleTypeError",
+        "cause": null,
+        "hint": null,
+        "ignorable": true,
+        "report": "error[23] IncompatibleTypeError: `<<findpt \"zzz\">>` gives the boolean false, but this parameter needs a non-negative integer (a search such as `<<findln \"x\">>` gives false when nothing matches: test it first with `<<has \"x\">>` or `[[ ... == false ]]`)\n  --> dls '<<findpt \"zzz\">>';\n\n  Trace (outermost first):\n    → dls '<<findpt \"zzz\">>';  ← failed here"
       }
     },
     "line_append_line_multiline": {

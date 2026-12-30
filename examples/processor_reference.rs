@@ -1,11 +1,12 @@
 //! Independent processor/error oracle. Run scripts/generate_processor_reference.py.
 //! Production adapters never enable test-reference or use core internals.
+use textforge::api::validation::{self, ValidationReport};
 use textforge::api::{
     TextForgeBuilderMethods,
     portable::{self, Argument, BindingError, ErrorStage, InstructionSpec, PipelinePlan},
     processor::{TextForgeProcessor, TextForgeProcessorMethods},
 };
-use textforge::utils::errors::TextForgeError;
+use textforge::errors::TextForgeError;
 
 fn hex(text: &str) -> String {
     text.as_bytes()
@@ -78,6 +79,58 @@ fn core_error(stage: ErrorStage, e: TextForgeError) -> Fields {
         input: e.input.into_owned(),
     }
 }
+/// One line per diagnostic, from the core report (independently of the portable one).
+fn report_text(report: &ValidationReport) -> String {
+    let optional = |value: Option<usize>| value.map_or("-".to_owned(), |n| n.to_string());
+    let mut text = format!("{} {}\n", report.is_valid(), report.instructions);
+    for item in &report.diagnostics {
+        text += &format!(
+            "{}|{}|{}|{}|{}|{}|{}\n",
+            item.severity,
+            optional(item.line),
+            optional(item.instruction),
+            item.error.error_code.get_error_code(),
+            item.error.error_code.name(),
+            item.error.error_code.message(),
+            item.error.instruction,
+        );
+    }
+    text
+}
+/// Pipelines written as text, shared with Python through the fixture itself.
+const VALIDATED: [(&str, &str); 6] = [
+    ("clean", "tua;\nate <<count \"a\">>;\n"),
+    (
+        "problems",
+        "// é\nnope;\nraw '(' 'x';\nate '{{m}}';\nate <<cuont \"a\">>;\nate <<count>>;\n",
+    ),
+    (
+        "order",
+        "ate '{{n}}';\nvar n = 1;\nval a = 1;\nval a = 2;\n",
+    ),
+    ("expressions", "ate '[[ 1 + ]]';\nate '[[ 1 / 0 ]]';\n"),
+    ("warnings", "end;\ntua;\n"),
+    ("empty", ""),
+];
+/// `<<function>>` calls and booleans, run on [`CALLS_INPUT`].
+const CALLS: [(&str, &str); 14] = [
+    ("count", "<<count \"a\">>"),
+    ("nested", "<<getck 0 <<findpt \",\">>>>"),
+    ("line", "<<getln 1>>"),
+    ("group", "<<getgp \"(b)(é)\" 2>>"),
+    ("predicate", "<<has \"é\">>"),
+    ("no_match", "<<findpt \"zzz\">>"),
+    ("expression", "[[ <<count \"a\">> + 3 ]]"),
+    ("boolean", "[[ 1 < 2 ]]"),
+    ("escaped", "\\<<count>>"),
+    ("not_a_call", "<< x >>"),
+    ("unknown", "<<cuont \"a\">>"),
+    ("arity", "<<count>>"),
+    ("type_error", "[[ 1 && true ]]"),
+    ("missing_line", "<<getln 9>>"),
+];
+const CALLS_INPUT: &str = "a,bé\nsecond a";
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dir = std::path::PathBuf::from(
         std::env::args()
@@ -241,6 +294,51 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             options,
         )
         .map(|_| String::new()),
+    );
+    for (name, source) in VALIDATED {
+        record::<Fields>(&format!("validate_source_{name}"), Ok(source.to_owned()));
+        let report = validation::validate_text(source, None);
+        record::<Fields>(&format!("validate_{name}"), Ok(report_text(&report)));
+    }
+    let first = validation::validate_text("raw '(' 'x';", None)
+        .diagnostics
+        .remove(0);
+    record::<Fields>(
+        "validate_details",
+        Err(core_error(ErrorStage::Validation, first.error)),
+    );
+    let registered = core.create_pipeline().add_to_end("{{missing}}")?.build()?;
+    record::<Fields>(
+        "validate_registered",
+        Ok(report_text(&core.validate_pipeline(&registered)?)),
+    );
+    record(
+        "validate_missing_id",
+        core.validate_pipeline("missing")
+            .map(|report| report_text(&report))
+            .map_err(|e| core_error(ErrorStage::Execution, e)),
+    );
+    record::<Fields>("call_input", Ok(CALLS_INPUT.to_owned()));
+    for (name, call) in CALLS {
+        record::<Fields>(&format!("call_source_{name}"), Ok(call.to_owned()));
+        // Calls are checked by build(), before any text is processed.
+        let (stage, result) = match core.create_pipeline().add_to_end(call)?.build() {
+            Ok(id) => (ErrorStage::Execution, core.process_all(&id, CALLS_INPUT)),
+            Err(e) => (ErrorStage::Validation, Err(e)),
+        };
+        record(
+            &format!("call_{name}"),
+            result.map_err(|e| core_error(stage, e)),
+        );
+    }
+    let boolean = core
+        .create_pipeline()
+        .delete_single("<<findpt \"zzz\">>")?
+        .build()?;
+    record(
+        "boolean_in_number",
+        core.process_all(&boolean, "abc")
+            .map_err(|e| core_error(ErrorStage::Execution, e)),
     );
     // BEGIN GENERATED LINE ERROR ORACLE
     {

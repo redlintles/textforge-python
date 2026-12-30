@@ -69,16 +69,19 @@ def test_method_mapping_and_pinned_sources_are_current() -> None:
     assert set(mapping["builder"]) == builder
     assert set(mapping["processor"]) == processor
     portable = set()
-    for name in ("processor", "buffered", "watchers"):
-        source = (ROOT / f"vendor/textforge/src/api/portable/{name}.rs").read_text(encoding="utf-8")
+    for path in (ROOT / "vendor/textforge/src/api/portable").glob("*.rs"):
+        source = path.read_text(encoding="utf-8")
         for block in source.split("impl PortableProcessor {")[1:]:
             body = block.split("\n}\n")[0]
             portable |= set(re.findall(r"^    pub fn (\w+)", body, re.MULTILINE))
     assert set(mapping["portable_processor"]) == portable
+    source = (ROOT / "vendor/textforge/src/api/validation.rs").read_text(encoding="utf-8")
+    assert set(mapping["validation"]) == set(re.findall(r"^pub fn (\w+)", source, re.MULTILINE))
     for group in (
         "builder",
         "processor",
         "portable_processor",
+        "validation",
         "FilePath",
         "PortableBuffer",
         "Observers",

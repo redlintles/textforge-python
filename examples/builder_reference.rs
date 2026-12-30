@@ -5,12 +5,12 @@ use textforge::{
         TextForgeBlockMethods, TextForgeBuilderMethods, TextForgeConditionalMethods, get_var,
         processor::{TextForgeProcessor, TextForgeProcessorMethods},
     },
+    errors::TextForgeError,
     parser::{
         params::TextForgeParamTypes,
         resolve_var::{TokenWrapper, ValType},
     },
     tokens::InstructionMethods,
-    utils::errors::TextForgeError,
 };
 
 fn record(name: &str, result: Result<String, TextForgeError>) {
@@ -404,6 +404,14 @@ fn main() {
             let mut processor = TextForgeProcessor::new();
             let id = processor.create_pipeline().to_lowercase_all()?.build()?;
             processor.process_all(&id, "BaNaNa")
+        })(),
+    );
+    record(
+        "to_ascii",
+        (|| {
+            let mut processor = TextForgeProcessor::new();
+            let id = processor.create_pipeline().to_ascii()?.build()?;
+            processor.process_all(&id, "Coração, Æsir, ἀρχή")
         })(),
     );
     record(

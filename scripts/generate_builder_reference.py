@@ -96,6 +96,7 @@ def cases() -> list[dict[str, Any]]:
             "normalize_unicode": ("Ａﬁ²", ["nfkc"]),
             "add_replace_rule": ("cat", ["animals", "cat", "dog"]),
             "execute_replace_map": ("cat", ["animals"]),
+            "to_ascii": ("Coração, Æsir, ἀρχή", []),
         }
         if name in explicit:
             input_text, arguments = explicit[name]
@@ -256,7 +257,7 @@ use textforge::{
         TextForgeBuilderMethods, TextForgeBlockMethods, TextForgeConditionalMethods},
     parser::{params::TextForgeParamTypes, resolve_var::{TokenWrapper, ValType}},
     tokens::InstructionMethods,
-    utils::errors::TextForgeError,
+    errors::TextForgeError,
 };
 
 fn record(name: &str, result: Result<String, TextForgeError>) {

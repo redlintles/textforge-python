@@ -174,7 +174,7 @@ def test_pipeline_join_errors_are_reported_when_registering(tmp_path: Path) -> N
 
 def test_builtin_variables() -> None:
     plan = Pipeline().add_to_end(" {{__LEN_CHARS__}} {{__LINES__}} {{__TEXTFORGE_VERSION__}}")
-    assert plan.compile()("é\n🍌") == "é\n🍌 3 2 0.4.0"
+    assert plan.compile()("é\n🍌") == "é\n🍌 3 2 0.5.0"
     error = failure(Pipeline().var("__LINES__", 1), "")
     assert error.stage in {"validation", "execution"}
 

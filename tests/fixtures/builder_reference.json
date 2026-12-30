@@ -601,6 +601,19 @@
     }
   },
   {
+    "name": "to_ascii",
+    "input": "Coração, Æsir, ἀρχή",
+    "steps": [
+      [
+        "to_ascii",
+        []
+      ]
+    ],
+    "result": {
+      "ok": "Coracao, AEsir, ἀρχή"
+    }
+  },
+  {
     "name": "to_uppercase_single",
     "input": "banana",
     "steps": [
